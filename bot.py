@@ -33,11 +33,15 @@ CFG = {
     "atr_stop_trend": 2.5,
     "atr_stop_mr": 2.0,
     "atr_trail": 3.0,
-    "tp1_r": 2.0,             # chot 50% o +2R
+    "tp1_r": 2.0,
+    "be_r": 1.0,              # doi SL ve hoa von khi lai +1R             # chot 50% o +2R
     "mr_time_stop_h": 48,
     "dd_half": 0.08, "dd_pause": 0.15, "dd_kill": 0.25,
     "pause_hours": 72,
     "funding_crowded": 0.0005,  # 0.05%/8h -> dam dong, khong vao cung chieu
+    # --- chien luoc dang chay (v2, xem CHANGELOG.md)
+    "strategy": "v2", "entry_every_h": 24, "atr_stop_d": 2.5,
+    "tp1_r": 0, "be_r": 1.0, "trail_after_r": 2.0, "atr_trail": 3.5,
 }
 
 # ---------------------------------------------------------------- data
@@ -158,6 +162,11 @@ def add_ind(df):
     df["bbm"], df["bbu"], df["bbl"] = mid, mid + 2 * sd, mid - 2 * sd
     df["hh10"] = df.c.shift(1).rolling(10).max()
     df["ll10"] = df.c.shift(1).rolling(10).min()
+    df["hh20"] = df.c.shift(1).rolling(20).max()
+    df["ll20"] = df.c.shift(1).rolling(20).min()
+    df["hh55"] = df.c.shift(1).rolling(55).max()
+    df["ll55"] = df.c.shift(1).rolling(55).min()
+    df["roc30"] = df.c / df.c.shift(30) - 1
     return df
 
 # ---------------------------------------------------------------- engine
@@ -266,7 +275,7 @@ class Engine:
                 if hit_t:
                     self.close(sym, 1.0, p["target"], ts_close, "TP muc tieu (BB giua)"); continue
             tp1 = p["entry"] + side * CFG["tp1_r"] * p["R"]
-            if p["kind"] == "TREND" and not p["tp1_done"]:
+            if p["kind"] == "TREND" and not p["tp1_done"] and CFG["tp1_r"]:
                 if (b["h"] >= tp1) if side == 1 else (b["l"] <= tp1):
                     self.close(sym, 0.5, tp1, ts_close, f"TP1 +{CFG['tp1_r']}R chot 50%")
                     p = self.s["positions"].get(sym)
@@ -274,10 +283,10 @@ class Engine:
                     p["tp1_done"] = True
             p["best"] = max(p["best"], b["h"]) if side == 1 else min(p["best"], b["l"])
             # breakeven sau +1R, trailing sau TP1
-            if side * (p["best"] - p["entry"]) >= p["R"]:
+            if CFG.get("be_r") and side * (p["best"] - p["entry"]) >= CFG["be_r"] * p["R"]:
                 be = p["entry"] * (1 + side * 2 * CFG["fee"])
                 p["stop"] = max(p["stop"], be) if side == 1 else min(p["stop"], be)
-            if p["tp1_done"]:
+            if p["tp1_done"] or (CFG.get("trail_after_r") is not None and side * (p["best"] - p["entry"]) >= CFG["trail_after_r"] * p["R"]):
                 tr = p["best"] - side * CFG["atr_trail"] * p["atr"]
                 p["stop"] = max(p["stop"], tr) if side == 1 else min(p["stop"], tr)
             if p["kind"] == "MR" and ts_close - p["opened"] >= CFG["mr_time_stop_h"] * 3600_000:
@@ -309,7 +318,7 @@ class Engine:
             self.log_event(ts_close, f"Tam nghi 72h: drawdown {dd:.1%}")
 
         # 4) vao lenh moi khi dong nen 4h
-        if (ts_close // 3600_000) % 4 != 0: return
+        if (ts_close // 3600_000) % CFG.get("entry_every_h", 4) != 0: return
         if ts_close < self.s["pause_until"]: return
         if ctx_fn is None: return
         cands = []
@@ -317,7 +326,7 @@ class Engine:
             if sym in self.s["positions"] or sym not in bars: continue
             c = ctx_fn(sym, ts_close)
             if c is None: continue
-            sig = signal(sym, c, ctx_fn("BTCUSDT", ts_close))
+            sig = SIGNALS[CFG.get("strategy", "v1")](sym, c, ctx_fn("BTCUSDT", ts_close))
             if sig: cands.append(sig)
         cands.sort(key=lambda x: -x["score"])
         for sig in cands:
@@ -375,6 +384,30 @@ def signal(sym, c, btc):
     best = max(out, key=lambda x: x["score"])
     best.update(sym=sym, atr=a)
     return best
+
+def signal_v2(sym, c, btc):
+    """v2 (chon sau backtest 2023-2026): breakout khung ngay theo che do thi truong.
+    Long: BTC dong ngay > EMA200 ngay (bo) + coin dong ngay > dinh 20 ngay + > EMA50 ngay.
+    Short: BTC < EMA200 ngay (gau) + coin dong ngay < day 20 ngay + < EMA50 ngay.
+    SL 2.5 ATR ngay, hoa von o +1R, trailing 3.5 ATR sau +2R."""
+    d, b = c["d1"], btc["d1"] if btc else None
+    if b is None: return None
+    px, a = d["c"], d["atr"]
+    need = [a, d.get("hh20"), d.get("ll20"), d.get("ema50"), b.get("ema200")]
+    if any(x is None or not np.isfinite(x) for x in need) or a <= 0: return None
+    if c.get("risk_off"): return None
+    fr, fng = c.get("funding"), c.get("fng")
+    bull = b["c"] > b["ema200"]
+    k = CFG["atr_stop_d"]
+    if bull and px > d["hh20"] and px > d["ema50"] and not (fr is not None and fr > CFG["funding_crowded"]):
+        return dict(sym=sym, side=1, kind="TREND", stop=px - k * a, atr=a, score=d["roc30"], risk=CFG["risk_trend"],
+                    reason=f"Long: dong ngay {px:.6g} > dinh 20 ngay {d['hh20']:.6g}, > EMA50 ngay; BTC > EMA200 ngay (thi truong bo); RSI ngay {d['rsi']:.0f}; funding {fr}; F&G {fng}")
+    if (not bull) and px < d["ll20"] and px < d["ema50"] and not (fr is not None and fr < -CFG["funding_crowded"]):
+        return dict(sym=sym, side=-1, kind="TREND", stop=px + k * a, atr=a, score=-d["roc30"], risk=CFG["risk_trend"],
+                    reason=f"Short: dong ngay {px:.6g} < day 20 ngay {d['ll20']:.6g}, < EMA50 ngay; BTC < EMA200 ngay (thi truong gau); RSI ngay {d['rsi']:.0f}; funding {fr}; F&G {fng}")
+    return None
+
+SIGNALS = {"v1": signal, "v2": signal_v2}
 
 # ---------------------------------------------------------------- context build
 def iso(ms):
