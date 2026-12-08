@@ -4,21 +4,22 @@ python3 paper-bot/dashboard.py > /tmp/dash.html
 """
 import csv, json, os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
+SROOT = os.environ.get("DASH_STATE_ROOT", ROOT)
 
 def rcsv(p):
     try:
         with open(p) as f: return list(csv.DictReader(f))
     except FileNotFoundError: return []
 
-st = json.load(open(os.path.join(ROOT, "state", "state.json")))
-trades = rcsv(os.path.join(ROOT, "state", "trades.csv"))
-eq = rcsv(os.path.join(ROOT, "state", "equity.csv"))
+st = json.load(open(os.path.join(SROOT, "state", "state.json")))
+trades = rcsv(os.path.join(SROOT, "state", "trades.csv"))
+eq = rcsv(os.path.join(SROOT, "state", "equity.csv"))
 bt_eq = rcsv(os.path.join(ROOT, "backtest", "equity.csv"))
 bt_tr = rcsv(os.path.join(ROOT, "backtest", "trades.csv"))
 try: bt_rep = open(os.path.join(ROOT, "backtest", "report.md")).read()
 except FileNotFoundError: bt_rep = ""
 candles = {}
-try: candles = json.load(open(os.path.join(ROOT, "state", "candles.json")))
+try: candles = json.load(open(os.path.join(SROOT, "state", "candles.json")))
 except Exception: pass
 news = {}
 try: news = json.load(open(os.path.join(ROOT, "news.json")))

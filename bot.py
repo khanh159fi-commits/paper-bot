@@ -268,12 +268,12 @@ class Engine:
             hit_stop = (b["l"] <= p["stop"]) if side == 1 else (b["h"] >= p["stop"])
             if hit_stop:
                 fill = min(b["o"], p["stop"]) if side == 1 else max(b["o"], p["stop"])
-                why = "SL" if p["stop"] == p["init_stop"] else "trailing/breakeven SL"
+                why = "Chạm cắt lỗ (SL)" if p["stop"] == p["init_stop"] else "Chạm SL dời (hòa vốn/trailing)"
                 self.close(sym, 1.0, fill, ts_close, why); continue
             if p["kind"] == "MR" and p["target"]:
                 hit_t = (b["h"] >= p["target"]) if side == 1 else (b["l"] <= p["target"])
                 if hit_t:
-                    self.close(sym, 1.0, p["target"], ts_close, "TP muc tieu (BB giua)"); continue
+                    self.close(sym, 1.0, p["target"], ts_close, "Chốt lời mục tiêu (BB giữa)"); continue
             tp1 = p["entry"] + side * CFG["tp1_r"] * p["R"]
             if p["kind"] == "TREND" and not p["tp1_done"] and CFG["tp1_r"]:
                 if (b["h"] >= tp1) if side == 1 else (b["l"] <= tp1):
@@ -290,7 +290,7 @@ class Engine:
                 tr = p["best"] - side * CFG["atr_trail"] * p["atr"]
                 p["stop"] = max(p["stop"], tr) if side == 1 else min(p["stop"], tr)
             if p["kind"] == "MR" and ts_close - p["opened"] >= CFG["mr_time_stop_h"] * 3600_000:
-                self.close(sym, 1.0, b["c"], ts_close, "het thoi gian (48h)")
+                self.close(sym, 1.0, b["c"], ts_close, "Hết thời gian 48h")
 
         # 2) funding moi 8h (00,08,16 UTC)
         if (ts_close // 3600_000) % 8 == 0:
@@ -308,7 +308,7 @@ class Engine:
         if self.s["killed"]: return
         if dd >= CFG["dd_kill"]:
             for sym in list(self.s["positions"].keys()):
-                self.close(sym, 1.0, bars[sym]["c"], ts_close, "KILL SWITCH drawdown 25%")
+                self.close(sym, 1.0, bars[sym]["c"], ts_close, "Dừng khẩn: sụt 25%")
             self.s["killed"] = True
             self.log_event(ts_close, f"KILL SWITCH: drawdown {dd:.1%}, dung bot")
             return
@@ -401,10 +401,10 @@ def signal_v2(sym, c, btc):
     k = CFG["atr_stop_d"]
     if bull and px > d["hh20"] and px > d["ema50"] and not (fr is not None and fr > CFG["funding_crowded"]):
         return dict(sym=sym, side=1, kind="TREND", stop=px - k * a, atr=a, score=d["roc30"], risk=CFG["risk_trend"],
-                    reason=f"Long: dong ngay {px:.6g} > dinh 20 ngay {d['hh20']:.6g}, > EMA50 ngay; BTC > EMA200 ngay (thi truong bo); RSI ngay {d['rsi']:.0f}; funding {fr}; F&G {fng}")
+                    reason=f"Long: đóng ngày {px:.6g} > đỉnh 20 ngày {d['hh20']:.6g}, trên EMA50 ngày; BTC trên EMA200 ngày (thị trường bò); RSI ngày {d['rsi']:.0f}; funding {fr}; F&G {fng}")
     if (not bull) and px < d["ll20"] and px < d["ema50"] and not (fr is not None and fr < -CFG["funding_crowded"]):
         return dict(sym=sym, side=-1, kind="TREND", stop=px + k * a, atr=a, score=-d["roc30"], risk=CFG["risk_trend"],
-                    reason=f"Short: dong ngay {px:.6g} < day 20 ngay {d['ll20']:.6g}, < EMA50 ngay; BTC < EMA200 ngay (thi truong gau); RSI ngay {d['rsi']:.0f}; funding {fr}; F&G {fng}")
+                    reason=f"Short: đóng ngày {px:.6g} < đáy 20 ngày {d['ll20']:.6g}, dưới EMA50 ngày; BTC dưới EMA200 ngày (thị trường gấu); RSI ngày {d['rsi']:.0f}; funding {fr}; F&G {fng}")
     return None
 
 SIGNALS = {"v1": signal, "v2": signal_v2}
