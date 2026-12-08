@@ -526,7 +526,7 @@ def run_live():
     data = {}
     for s in CFG["symbols"]:
         try:
-            data[s] = to_df(klines(s, "1h", 1000))
+            data[s] = history_1h(s, 320)  # du cho EMA200 khung ngay
         except Exception as e:
             print("WARN", s, e, file=sys.stderr)
     data = {s: df[df.ct < now] for s, df in data.items()}  # chi nen da dong
@@ -575,15 +575,29 @@ def run_live():
         snap[s] = {"price": last_prices.get(s), "rsi4h": round(float(k["rsi"]), 1), "ema20_4h": round(float(k["ema20"]), 6),
                    "ema50_4h": round(float(k["ema50"]), 6), "macd_hist_4h": round(float(k["hist"]), 6),
                    "atr4h": round(float(k["atr"]), 6), "funding": funding.get(s), "oi": oi.get(s)}
+        dd_ = ctx.d1[s].iloc[-1]
+        snap[s].update({"d_close": float(dd_["c"]), "d_ema50": float(dd_["ema50"]), "d_ema200": float(dd_["ema200"]),
+                        "d_hh20": float(dd_["hh20"]), "d_ll20": float(dd_["ll20"]), "d_rsi": round(float(dd_["rsi"]), 1),
+                        "d_atr": float(dd_["atr"])})
     st["market"] = snap
     st["fng"] = fng_hist.get(now // 1000 // 86400) or fng_hist.get(now // 1000 // 86400 - 1)
     st["positions_view"] = [{"symbol": s, "side": "LONG" if p["side"] == 1 else "SHORT", "kind": p["kind"],
-                              "entry": p["entry"], "stop": p["stop"], "liq": p["liq"], "lev": p["lev"],
+                              "entry": p["entry"], "stop": p["stop"], "init_stop": p["init_stop"], "liq": p["liq"], "lev": p["lev"],
                               "qty": p["qty"], "margin": round(p["margin"], 2),
                               "upnl": round(p["side"] * p["qty"] * (last_prices.get(s, p["entry"]) - p["entry"]), 2),
                               "opened": iso(p["opened"]), "reason": p["reason"]}
                              for s, p in st["positions"].items()]
     with open(sp, "w") as f: json.dump(st, f, indent=1, default=float)
+    # nen cho dashboard
+    cand = {}
+    for s_ in data:
+        try:
+            d1 = to_df(klines(s_, "1d", 150))
+        except Exception:
+            d1 = resample(data[s_], 24)
+        cand[s_] = {"1h": data[s_][["ot","o","h","l","c","v"]].tail(240).values.round(8).tolist(),
+                    "1d": d1[["ot","o","h","l","c","v"]].tail(150).values.round(8).tolist()}
+    with open(os.path.join(STATE_DIR, "candles.json"), "w") as f: json.dump(cand, f)
     print(f"{iso(now)} equity {st['equity']:.2f} | lenh moi {len(new_trades)} | vi the {list(st['positions'])} | nguon {_kline_host}")
 
 if __name__ == "__main__":

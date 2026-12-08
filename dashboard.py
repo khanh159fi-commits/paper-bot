@@ -17,6 +17,9 @@ bt_eq = rcsv(os.path.join(ROOT, "backtest", "equity.csv"))
 bt_tr = rcsv(os.path.join(ROOT, "backtest", "trades.csv"))
 try: bt_rep = open(os.path.join(ROOT, "backtest", "report.md")).read()
 except FileNotFoundError: bt_rep = ""
+candles = {}
+try: candles = json.load(open(os.path.join(ROOT, "state", "candles.json")))
+except Exception: pass
 news = {}
 try: news = json.load(open(os.path.join(ROOT, "news.json")))
 except Exception: pass
@@ -32,7 +35,7 @@ data = {
     "positions": st.get("positions_view", []), "market": st.get("market", {}), "fng": st.get("fng"),
     "trades": trades, "equity_curve": [[r["time"], float(r["equity"])] for r in thin(eq)],
     "bt_curve": [[r["time"], float(r["equity"])] for r in thin(bt_eq)],
-    "bt_report": bt_rep, "bt_trades": len([t for t in bt_tr if t["action"] == "CLOSE"]), "news": news,
+    "bt_report": bt_rep, "bt_trades": len([t for t in bt_tr if t["action"] == "CLOSE"]), "news": news, "candles": candles,
 }
 tpl = open(os.path.join(ROOT, "dashboard_template.html")).read()
 sys.stdout.write(tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")))
