@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot paper trade</title>
+<meta name="claude:search" content="Bảng theo dõi một bot giao dịch giả lập với vốn ảo 1000 USD. Hiện số dư, lãi lỗ, sụt giảm, vị thế đang mở, lịch sử lệnh có giờ vào ra và lý do, cùng đường vốn thực tế và đường vốn backtest. Giống một trang báo cáo tài khoản giao dịch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bảng tin tài khoản, tỉnh táo, số liệu trước
+   IDEA: bảng giờ tàu — số dư như giờ khởi hành, đường vốn như tuyến chạy
+   PICTURE: đường vốn lớn ở màn đầu, mốc 1000 USD làm vạch xuất phát
+   COLOUR and TYPE: xanh đậm #00463c, trắng, lime nhạt #e6f5c8, san hô #ff6f59 cho lỗ; Inter Tight + Inter
+   LAYOUT: kết luận trên cùng, biểu đồ rộng, hàng số ở chân; bên dưới nền trắng: vị thế, lịch sử, luật */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1714);--ink:light-dark(#10201b,#e8efe9);--mut:light-dark(#5b6b65,#9db0a8);--line:light-dark(#e3e9e6,#22332d);--g:#00463c;--lime:#e6f5c8;--red:#ff6f59;--up:light-dark(#0a7a4f,#7fdcae);--dn:light-dark(#c2412d,#ff8b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.4vw,46px)}h2{font-size:24px;margin-bottom:14px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--g);color:#fff}
+.hero .sub{color:var(--lime);opacity:.9;margin:8px 0 0;font-size:15px}
+.fig{position:relative;min-height:320px;margin:22px 0 8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid rgba(230,245,200,.35)}
+.kpi{padding:14px 12px 4px 0}.kpi b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--lime)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--lime);background:transparent;color:#fff;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--lime);color:var(--g)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;color:var(--mut);text-align:left;border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}.muted{color:var(--mut)}
+.why{font-size:13px;color:var(--mut);max-width:46ch}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--lime);color:var(--g)}
+.pill.s{background:#ffe1db;color:#8a2414}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:8px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+ul.rules{padding-left:18px;margin:0}ul.rules li{margin:4px 0}
+.alert{background:#fff1ee;color:#7a1f10;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <h1 id="title">Bot paper trade</h1>
+  <p class="sub" id="sub">Tiền ảo 1000 USD, giá thật Binance. Không dùng tài khoản thật.</p>
+  <div id="alert"></div>
+  <div class="tabs"><button id="t-live" aria-pressed="true">Chạy thật (giả lập)</button><button id="t-bt" aria-pressed="false">Backtest 2023–2026</button></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Đường vốn"></svg></div>
+  <div class="kpis" id="kpis"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Vị thế đang mở</h2>
+  <div id="pos"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Lịch sử lệnh</h2>
+  <p class="muted" style="margin-top:-6px">Mọi lệnh mở, chốt một phần và đóng, giờ UTC (giờ VN = UTC + 7).</p>
+  <div id="hist"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div><h2>Thị trường lúc bot chạy</h2><div class="scroll"><table id="mkt"></table></div></div>
+  <div><h2>Luật của bot</h2>
+  <ul class="rules">
+    <li>Futures USDT mô phỏng, long khi BTC trên EMA200 ngày, short khi dưới.</li>
+    <li>Vào lệnh khi giá đóng ngày phá đỉnh/đáy 20 ngày và cùng phía EMA50 ngày.</li>
+    <li>SL đặt ngay: 2,5 ATR ngày. Hòa vốn ở +1R, trailing 3,5 ATR sau +2R.</li>
+    <li>Rủi ro 1,5% vốn mỗi lệnh, tối đa 3 vị thế, đòn bẩy ≤ 5x, thanh lý cách SL ≥ 3 lần.</li>
+    <li>Sụt 8%: giảm nửa khối lượng. Sụt 15%: nghỉ 72 giờ. Sụt 25%: đóng hết, dừng.</li>
+    <li>Trước tin lớn (FOMC, CPI) không mở lệnh mới.</li>
+    <li>Phí 0,05%/chiều, trượt giá 0,05%, funding mỗi 8 giờ đều được trừ.</li>
+  </ul></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Kết quả backtest</h2>
+  <pre id="bt" style="font-size:13px;white-space:pre-wrap"></pre>
+</div></section>
+
+<script id="d" type="application/json">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('d').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fp=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%';
+const px=x=>{x=Number(x);return x>=1000?x.toLocaleString('en-US',{maximumFractionDigits:0}):x>=1?x.toFixed(2):x.toFixed(4)};
+const cls=x=>Number(x)>=0?'up':'dn';
+const eq=D.equity, pnl=eq/D.start-1, dd=D.peak?1-eq/D.peak:0;
+const closed=D.trades.filter(t=>t.action==='CLOSE');
+const wins=closed.filter(t=>Number(t.pnl_total_trade)>0).length;
+document.getElementById('title').textContent=`${f2(eq)} USD (${fp(pnl)})`;
+document.getElementById('sub').textContent=`Cập nhật ${D.updated}. Vốn ảo 1000 USD, giá thật Binance, không dùng tài khoản thật.`;
+const al=[];
+if(D.killed) al.push('Bot đã dừng do sụt 25%.');
+if(D.pause_until && D.pause_until>Date.now()) al.push('Bot đang nghỉ 72 giờ do sụt 15%.');
+if(D.news&&D.news.risk_off_until&&new Date(D.news.risk_off_until)>new Date()) al.push('Tạm không mở lệnh mới tới '+D.news.risk_off_until.replace('T',' ').replace('Z',' UTC')+': '+D.news.note);
+document.getElementById('alert').innerHTML=al.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
+document.getElementById('kpis').innerHTML=[
+ [f2(D.cash)+' USD','Tiền mặt + ký quỹ trống'],[fp(-dd).replace('+',''),'Sụt từ đỉnh'],
+ [D.positions.length+' / 3','Vị thế mở'],[closed.length?`${wins}/${closed.length}`:'0','Lệnh thắng / đã đóng'],
+ [D.fng??'–','Fear & Greed']].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+
+let mode='live';
+const s=document.getElementById('chart');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight; if(!W) return;
+  const pts=mode==='live'?D.equity_curve:D.bt_curve;
+  const ink='#e6f5c8';
+  if(pts.length<2){s.innerHTML=`<text x="0" y="${H/2}" fill="${ink}" font-size="16">Đường vốn sẽ hiện khi bot chạy thêm vài giờ.</text><line x1="0" x2="${W}" y1="${H/2+24}" y2="${H/2+24}" stroke="${ink}" stroke-dasharray="4 6" opacity=".5"/>`;return}
+  const ys=pts.map(p=>p[1]).concat([D.start]);
+  let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.12||10;lo-=pad;hi+=pad;
+  const L=W<520?8:56,R=8,T=12,B=28;
+  const X=i=>L+(W-L-R)*i/(pts.length-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+  const last=pts[pts.length-1][1],col=last>=D.start?'#e6f5c8':'#ff6f59';
+  let g='';
+  if(W>=520){for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<text x="${L-8}" y="${Y(v)+4}" fill="${ink}" opacity=".7" font-size="12" text-anchor="end">${Math.round(v)}</text>`}}
+  const y0=Y(D.start);
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="${ink}" stroke-dasharray="3 5" opacity=".55"/><text x="${L+4}" y="${y0-6}" fill="${ink}" opacity=".8" font-size="12">Vốn đầu 1000</text>`;
+  g+=`<path d="${d}L${X(pts.length-1)},${H-B}L${L},${H-B}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g+=`<text x="${L}" y="${H-8}" fill="${ink}" opacity=".7" font-size="12">${esc(pts[0][0].slice(0,10))}</text><text x="${W-R}" y="${H-8}" fill="${ink}" opacity=".7" font-size="12" text-anchor="end">${esc(pts[pts.length-1][0].slice(0,10))} · ${f2(last)}</text>`;
+  s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+for(const [id,m] of [['t-live','live'],['t-bt','bt']]) document.getElementById(id).addEventListener('click',()=>{mode=m;document.getElementById('t-live').setAttribute('aria-pressed',m==='live');document.getElementById('t-bt').setAttribute('aria-pressed',m==='bt');draw()});
+
+const side=x=>`<span class="pill ${x==='SHORT'?'s':''}">${esc(x)}</span>`;
+document.getElementById('pos').innerHTML=D.positions.length?`<table class="stack"><thead><tr><th>Coin</th><th>Chiều</th><th class="n">Giá vào</th><th class="n">SL</th><th class="n">Thanh lý</th><th class="n">Đòn bẩy</th><th class="n">Lãi/lỗ tạm</th><th>Mở lúc</th><th>Lý do</th></tr></thead><tbody>${
+ D.positions.map(p=>`<tr><td>${esc(p.symbol.replace('USDT',''))}</td><td>${side(p.side)}</td><td class="n">${px(p.entry)}</td><td class="n">${px(p.stop)}</td><td class="n">${px(p.liq)}</td><td class="n">${esc(p.lev)}x</td><td class="n ${cls(p.upnl)}">${f2(p.upnl)}</td><td>${esc(p.opened)}</td><td class="why">${esc(p.reason)}</td></tr>`).join('')}</tbody></table>`
+ :`<div class="empty">Chưa có vị thế. Bot chỉ vào lệnh lúc đóng nến ngày (7 giờ sáng VN) khi đủ điều kiện, và đang đứng ngoài trước tin Fed/CPI.</div>`;
+
+const T=[...D.trades].reverse();
+document.getElementById('hist').innerHTML=T.length?`<table class="stack"><thead><tr><th>#</th><th>Coin</th><th>Chiều</th><th>Loại</th><th>Thời gian</th><th class="n">Giá vào</th><th class="n">Giá khớp</th><th class="n">Lãi/lỗ</th><th class="n">R</th><th>Lý do</th></tr></thead><tbody>${
+ T.map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.symbol.replace('USDT',''))}</td><td>${side(t.side)}</td><td>${esc({OPEN:'Mở',PARTIAL:'Chốt 1 phần',CLOSE:'Đóng'}[t.action]||t.action)}</td><td>${esc(t.time)}</td><td class="n">${px(t.entry)}</td><td class="n">${px(t.price)}</td><td class="n ${cls(t.pnl)}">${f2(t.pnl)}</td><td class="n">${esc(t.R)}</td><td class="why">${esc(t.reason)}</td></tr>`).join('')}</tbody></table>`
+ :`<div class="empty">Chưa có lệnh nào. Lệnh đầu tiên sẽ hiện ở đây kèm giờ, giá và lý do.</div>`;
+
+const M=Object.entries(D.market||{});
+document.getElementById('mkt').innerHTML=`<thead><tr><th>Coin</th><th class="n">Giá</th><th class="n">RSI 4h</th><th class="n">EMA50 4h</th><th class="n">Funding</th></tr></thead><tbody>${
+ M.map(([k,m])=>`<tr><td>${esc(k.replace('USDT',''))}</td><td class="n">${px(m.price)}</td><td class="n">${esc(m.rsi4h)}</td><td class="n">${px(m.ema50_4h)}</td><td class="n">${m.funding==null?'–':(m.funding*100).toFixed(4)+'%'}</td></tr>`).join('')}</tbody>`;
+document.getElementById('bt').textContent=D.bt_report.replace(/\*\*/g,'');
+}
+</script>
+</body>
+</html>
