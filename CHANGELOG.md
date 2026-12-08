@@ -1,0 +1,1 @@
+- 2026-12-08: khoi tao v1 (trend + mean reversion, 4h/1d, BTC ETH SOL BNB XRP).
