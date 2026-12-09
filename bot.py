@@ -454,16 +454,23 @@ TRADE_COLS = ["id","symbol","side","kind","action","time_open","time","entry","p
 def run_backtest(days):
     print(f"Backtest {days} ngay, symbols {CFG['symbols']}")
     cache = os.environ.get("BT_CACHE")
-    if cache and os.path.exists(os.path.join(cache, "BTCUSDT.csv.gz")):
-        data = {s: pd.read_csv(os.path.join(cache, s + ".csv.gz")) for s in CFG["symbols"]}
-        fng = {int(k): v for k, v in load_json(os.path.join(cache, "fng.json"), {}).items()}
+    syms = os.environ.get("BT_SYMBOLS", "").split(",") if os.environ.get("BT_SYMBOLS") else CFG["symbols"]
+    CFG["symbols"] = syms
+    data = {}
+    for s in syms:
+        fp = os.path.join(cache, s + ".csv.gz") if cache else None
+        if fp and os.path.exists(fp):
+            data[s] = pd.read_csv(fp)
+        else:
+            data[s] = history_1h(s, days)
+            if cache:
+                os.makedirs(cache, exist_ok=True); data[s].to_csv(fp, index=False)
+    fp = os.path.join(cache, "fng.json") if cache else None
+    if fp and os.path.exists(fp):
+        fng = {int(k): v for k, v in load_json(fp, {}).items()}
     else:
-        data = {s: history_1h(s, days) for s in CFG["symbols"]}
         fng = fear_greed_history()
-        if cache:
-            os.makedirs(cache, exist_ok=True)
-            for s, df in data.items(): df.to_csv(os.path.join(cache, s + ".csv.gz"), index=False)
-            json.dump(fng, open(os.path.join(cache, "fng.json"), "w"))
+        if cache: json.dump(fng, open(fp, "w"))
     ctx = Ctx(data, fng=fng)
     trades, events = [], []
     eng = Engine(new_state(), trades.append, lambda t, m: events.append((iso(t), m)))
