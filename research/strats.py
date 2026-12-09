@@ -1,0 +1,86 @@
+import numpy as np, bot
+def donchian(n=20, trend_ema="ema50", btc_filter=True, shorts=True, stop_atr=3.0):
+    hh,ll=f"hh{n}",f"ll{n}"
+    def f(sym,c,btc):
+        d=c["d1"]; px=d["c"]; a=d["atr"]
+        if not np.isfinite(a) or not np.isfinite(d.get(hh,np.nan)) or not np.isfinite(d.get(trend_ema,np.nan)): return None
+        if c.get("risk_off"): return None
+        bd=btc["d1"] if btc else None
+        if px>d[hh] and px>d[trend_ema] and (not btc_filter or sym=="BTCUSDT" or bd["c"]>bd[trend_ema]):
+            return dict(sym=sym,side=1,kind="TREND",stop=px-stop_atr*a,atr=a,score=d["roc30"],risk=bot.CFG["risk_trend"],
+                        reason=f"Daily breakout long: dong ngay > dinh {n} ngay, > {trend_ema.upper()} ngay, RSI ngay {d['rsi']:.0f}")
+        if shorts and px<d[ll] and px<d[trend_ema] and (not btc_filter or sym=="BTCUSDT" or bd["c"]<bd[trend_ema]):
+            return dict(sym=sym,side=-1,kind="TREND",stop=px+stop_atr*a,atr=a,score=-d["roc30"],risk=bot.CFG["risk_trend"],
+                        reason=f"Daily breakdown short: dong ngay < day {n} ngay, < {trend_ema.upper()} ngay, RSI ngay {d['rsi']:.0f}")
+        return None
+    return f
+
+def regime(n=20, stop_atr=2.5, n_short=None, use_ema="ema200"):
+    """Long chi khi BTC > EMA200 ngay; short chi khi BTC < EMA200 ngay."""
+    ns = n_short or n
+    def f(sym,c,btc):
+        d=c["d1"]; px=d["c"]; a=d["atr"]; b=btc["d1"]
+        need=[a,d.get(f"hh{n}"),d.get(f"ll{ns}"),d.get("ema50"),b.get(use_ema)]
+        if any(x is None or not np.isfinite(x) for x in need): return None
+        if c.get("risk_off"): return None
+        bull = b["c"]>b[use_ema]
+        if bull and px>d[f"hh{n}"] and px>d["ema50"]:
+            return dict(sym=sym,side=1,kind="TREND",stop=px-stop_atr*a,atr=a,score=d["roc30"],risk=bot.CFG["risk_trend"],
+                        reason=f"Long breakout ngay: dong > dinh {n} ngay, BTC > {use_ema.upper()} ngay (thi truong bo), RSI ngay {d['rsi']:.0f}")
+        if (not bull) and px<d[f"ll{ns}"] and px<d["ema50"]:
+            return dict(sym=sym,side=-1,kind="TREND",stop=px+stop_atr*a,atr=a,score=-d["roc30"],risk=bot.CFG["risk_trend"],
+                        reason=f"Short breakdown ngay: dong < day {ns} ngay, BTC < {use_ema.upper()} ngay (thi truong gau), RSI ngay {d['rsi']:.0f}")
+        return None
+    return f
+
+def ensemble(ns=(20,55), stop_atr=2.5):
+    fs=[regime(n,stop_atr=stop_atr) for n in ns]
+    def f(sym,c,btc):
+        for g in fs:
+            r=g(sym,c,btc)
+            if r: return r
+    return f
+
+def v1_gated():
+    def f(sym,c,btc):
+        b=btc["d1"]
+        if not np.isfinite(b.get("ema200",np.nan)): return None
+        r=bot.signal(sym,c,btc)
+        if not r: return None
+        bull=b["c"]>b["ema200"]
+        if (r["side"]==1)!=bull: return None
+        return r
+    return f
+
+def pullback(stop_mult=2.0, rsi_lo=40, rsi_hi=62):
+    def f(sym,c,btc):
+        d=c["d1"]; b=btc["d1"]; px=d["c"]; a=d["atr"]
+        need=[a,d.get("ema20"),d.get("ema50"),b.get("ema200")]
+        if any(x is None or not np.isfinite(x) for x in need) or c.get("risk_off"): return None
+        bull=b["c"]>b["ema200"]
+        if (not bull) and d["ema20"]<d["ema50"] and d["h"]>=d["ema20"] and px<d["ema20"] and px<d["o"] and rsi_lo<=d["rsi"]<=rsi_hi:
+            return dict(sym=sym,side=-1,kind="TREND",stop=max(d["h"],px+stop_mult*a*0.5)+0.5*a if False else px+stop_mult*a,atr=a,score=0.5,risk=bot.CFG["risk_trend"],
+                        reason=f"Short pullback: hồi chạm EMA20 ngày rồi đóng đỏ dưới EMA20, EMA20<EMA50, BTC dưới EMA200; RSI ngày {d['rsi']:.0f}")
+        if bull and d["ema20"]>d["ema50"] and d["l"]<=d["ema20"] and px>d["ema20"] and px>d["o"] and (100-rsi_hi)<=d["rsi"]<=(100-rsi_lo):
+            return dict(sym=sym,side=1,kind="TREND",stop=px-stop_mult*a,atr=a,score=0.5,risk=bot.CFG["risk_trend"],
+                        reason=f"Long pullback: chỉnh về EMA20 ngày rồi đóng xanh trên EMA20, EMA20>EMA50, BTC trên EMA200; RSI ngày {d['rsi']:.0f}")
+    return f
+
+def mr_daily(rsi_th=25, k=2.5, stop_mult=1.5):
+    def f(sym,c,btc):
+        d=c["d1"]; px=d["c"]; a=d["atr"]
+        if not np.isfinite(a) or not np.isfinite(d.get("ema20",np.nan)) or c.get("risk_off"): return None
+        if d["rsi"]<rsi_th and px<d["ema20"]-k*a and px>d["o"]:
+            return dict(sym=sym,side=1,kind="MR",stop=px-stop_mult*a,atr=a,score=0.3,risk=bot.CFG["risk_mr"],target=d["ema20"],
+                        reason=f"Bắt hồi quá bán: RSI ngày {d['rsi']:.0f}, giá dưới EMA20 {k} ATR, nến ngày đóng xanh")
+        if d["rsi"]>100-rsi_th and px>d["ema20"]+k*a and px<d["o"]:
+            return dict(sym=sym,side=-1,kind="MR",stop=px+stop_mult*a,atr=a,score=0.3,risk=bot.CFG["risk_mr"],target=d["ema20"],
+                        reason=f"Bán quá mua: RSI ngày {d['rsi']:.0f}, giá trên EMA20 {k} ATR, nến ngày đóng đỏ")
+    return f
+
+def combo(*fs):
+    def f(sym,c,btc):
+        for g in fs:
+            r=g(sym,c,btc)
+            if r: return r
+    return f
