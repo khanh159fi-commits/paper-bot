@@ -461,6 +461,18 @@ def run_backtest(days):
         fp = os.path.join(cache, s + ".csv.gz") if cache else None
         if fp and os.path.exists(fp):
             data[s] = pd.read_csv(fp)
+            if os.environ.get("BT_REFRESH"):  # noi them nen moi tu lan cache truoc
+                last = int(data[s].ot.max()); rows = []
+                cur = last + 3600_000
+                while cur < time.time() * 1000 - 3600_000:
+                    r = klines(s, "1h", 1000, start=cur)
+                    if not r: break
+                    rows += r; cur = r[-1][0] + 3600_000
+                    if len(r) < 1000: break
+                if rows:
+                    new = to_df(rows); new = new[new.ct < time.time() * 1000]
+                    data[s] = pd.concat([data[s], new]).drop_duplicates("ot").sort_values("ot").reset_index(drop=True)
+                    data[s].to_csv(fp, index=False)
         else:
             data[s] = history_1h(s, days)
             if cache:
