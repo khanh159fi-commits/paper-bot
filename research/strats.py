@@ -94,3 +94,13 @@ def v2_no_short_oversold(rsi_min=30, fng_min=None):
             if fng_min is not None and c.get("fng") is not None and c["fng"]<fng_min: return None
         return r
     return f
+
+def bear_bounce(stop_mult=1.5, tgt="ema50"):
+    """Gia thuyet 9/12 (Khanh hoi): thi truong gau, RSI ngay vua <30, gia dong ngay vuot lai EMA20 -> long hoi ky thuat, muc tieu EMA50."""
+    def f(sym,c,btc):
+        d=c["d1"]; b=btc["d1"]; px=d["c"]; a=d["atr"]
+        if any(not np.isfinite(x) for x in [a,d["ema20"],d["ema50"],b["ema200"]]) or c.get("risk_off"): return None
+        if b["c"]<b["ema200"] and d.get("rsi_min5",d["rsi"])<35 and px>d["ema20"] and d["o"]<d["ema20"] and px<d["ema50"]:
+            return dict(sym=sym,side=1,kind="MR",stop=px-stop_mult*a,atr=a,score=0.2,risk=bot.CFG["risk_mr"],target=d[tgt],
+                        reason="Long hồi kỹ thuật trong thị trường gấu: đóng ngày vượt lại EMA20")
+    return f

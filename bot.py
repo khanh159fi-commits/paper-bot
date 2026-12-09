@@ -560,11 +560,40 @@ def run_live():
     eng = Engine(st, new_trades.append, lambda t, m: events.append({"time": iso(t), "msg": m}))
     idx = {s: df.set_index("ct") for s, df in data.items()}
     pending = sorted(set().union(*[set(df.ct[df.ct > st["last_ts"]]) for df in data.values()]))
+    dec_rows = []
+    def log_decisions(tsc):
+            bctx = ctx("BTCUSDT", tsc)
+            for s in CFG["symbols"]:
+                c = ctx(s, tsc)
+                if c is None or bctx is None: continue
+                d, b = c["d1"], bctx["d1"]
+                bull = b["c"] > b["ema200"]
+                lvl = d["hh20"] if bull else d["ll20"]
+                opened = [t for t in new_trades if t["symbol"] == s and t["action"] == "OPEN" and t["time"] == iso(tsc)]
+                if opened: act = "VAO LENH " + opened[0]["side"]
+                elif s in st["positions"]: act = "dang giu vi the"
+                elif c.get("risk_off"): act = "dung ngoai: khoa tin (" + str(news.get("note", ""))[:60] + ")"
+                elif tsc < st.get("pause_until", 0): act = "dung ngoai: dang nghi do drawdown"
+                else: act = "dung ngoai: chua pha moc"
+                dec_rows.append({"time": iso(tsc), "symbol": s, "close": round(float(d["c"]), 6),
+                                 "regime": "bo (chi long)" if bull else "gau (chi short)",
+                                 "trigger": ("long > " if bull else "short < ") + f"{lvl:.6g}",
+                                 "rsi_d": round(float(d["rsi"]), 1), "funding": funding.get(s), "action": act})
+
     for ct in pending:
         bars = {s: idx[s].loc[ct] for s in idx if ct in idx[s].index}
         prices = {s: b["c"] for s, b in bars.items()}
         eng.on_hour(ct + 1, bars, ctx, lambda s, t: funding.get(s, CFG["funding_default"]), prices)
         st["last_ts"] = ct
+        if ((ct + 1) // 3600_000) % 24 == 0:
+            log_decisions(ct + 1)
+    if dec_rows:
+        dp = os.path.join(STATE_DIR, "decisions.csv")
+        newf = not os.path.exists(dp)
+        with open(dp, "a", newline="") as f:
+            w = csv.DictWriter(f, list(dec_rows[0].keys()))
+            if newf: w.writeheader()
+            w.writerows(dec_rows)
     last_prices = {s: float(df.c.iloc[-1]) for s, df in data.items() if len(df)}
     st["equity"] = eng.equity(last_prices)
     st["peak"] = max(st["peak"], st["equity"])

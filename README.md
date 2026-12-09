@@ -6,3 +6,9 @@
 - Drawdown: 8% giam nua khoi luong, 15% nghi 72h, 25% dong het va dung.
 - `news.json`: Claude ghi `risk_off_until` truoc tin lon (FOMC, CPI) de bot khong mo lenh moi.
 - Backtest: Actions > paper-bot > Run workflow, mode=backtest.
+
+## Luu tru (Khanh yeu cau 9/12/2026: KHONG xoa, KHONG sua lich su)
+- `state/trades.csv`, `state/equity.csv`, `state/events.jsonl`, `state/decisions.csv` chi GHI THEM, khong bao gio xoa/sua dong cu, ke ca lenh thua.
+- Moi lan bot chay la 1 commit tren GitHub: xem toan bo lich su tai trang commits cua repo. Khong force-push, khong rewrite history.
+- `decisions.csv`: moi lan dong nen ngay ghi quyet dinh cua tung coin (vao lenh / dung ngoai + ly do).
+- `SO-TAY.md`: bai hoc, nguyen nhan gia chay, nghien cuu; chi them, khong xoa.
