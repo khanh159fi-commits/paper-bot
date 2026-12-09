@@ -84,3 +84,13 @@ def combo(*fs):
             r=g(sym,c,btc)
             if r: return r
     return f
+
+def v2_no_short_oversold(rsi_min=30, fng_min=None):
+    """Gia thuyet 9/12: khong short khi RSI ngay < rsi_min (hoac F&G < fng_min) - tranh short luc dau hang."""
+    def f(sym,c,btc):
+        r=bot.signal_v2(sym,c,btc)
+        if r and r["side"]==-1:
+            if c["d1"]["rsi"]<rsi_min: return None
+            if fng_min is not None and c.get("fng") is not None and c["fng"]<fng_min: return None
+        return r
+    return f
