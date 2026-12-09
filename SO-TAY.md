@@ -28,3 +28,7 @@
 | 9/12/2026 | v2 + pullback | +26% đến +57%, nhưng train chỉ +3–11% | Loại (không ổn định) |
 | 9/12/2026 | v2 với 12 coin | -13,8% (3 vị thế), +19,9% (5 vị thế) | Loại |
 | 9/12/2026 | v2 rủi ro 2%/lệnh | +51,4%, DD 20,5% | Chưa dùng: DD sát ngưỡng dừng 25% |
+
+## 5. Nhật ký hằng ngày
+| Ngày | Double check dữ liệu | Quyết định của bot | Bài học |
+|---|---|---|---|
