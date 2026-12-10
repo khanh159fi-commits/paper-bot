@@ -104,3 +104,14 @@ def bear_bounce(stop_mult=1.5, tgt="ema50"):
             return dict(sym=sym,side=1,kind="MR",stop=px-stop_mult*a,atr=a,score=0.2,risk=bot.CFG["risk_mr"],target=d[tgt],
                         reason="Long hồi kỹ thuật trong thị trường gấu: đóng ngày vượt lại EMA20")
     return f
+
+def v2_vol_scaled(atr_ref=0.05, floor=0.5):
+    """Gia thuyet 10/12 (vol targeting, arXiv 2602.11708): giam rui ro khi bien dong ngay cao.
+    risk = risk_trend * clip(atr_ref / (ATR ngay / gia), floor, 1)."""
+    def f(sym,c,btc):
+        r=bot.signal_v2(sym,c,btc)
+        if r:
+            ap=c["d1"]["atr"]/c["d1"]["c"]
+            r["risk"]=r["risk"]*min(1.0,max(floor,atr_ref/ap))
+        return r
+    return f
