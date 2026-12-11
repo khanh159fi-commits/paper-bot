@@ -115,3 +115,14 @@ def v2_vol_scaled(atr_ref=0.05, floor=0.5):
             r["risk"]=r["risk"]*min(1.0,max(floor,atr_ref/ap))
         return r
     return f
+
+def v2_regime_cross():
+    """Gia thuyet 11/12 (che do thi truong): them dieu kien EMA50 ngay cua BTC cung phia EMA200 (death/golden cross) de loc whipsaw."""
+    def f(sym,c,btc):
+        r=bot.signal_v2(sym,c,btc)
+        if r and btc:
+            b=btc["d1"]
+            if r["side"]==-1 and not b["ema50"]<b["ema200"]: return None
+            if r["side"]==1 and not b["ema50"]>b["ema200"]: return None
+        return r
+    return f
