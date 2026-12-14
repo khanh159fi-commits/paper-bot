@@ -126,3 +126,13 @@ def v2_regime_cross():
             if r["side"]==1 and not b["ema50"]>b["ema200"]: return None
         return r
     return f
+
+def v2_tsmom(look="roc30"):
+    """Gia thuyet 14/12 (time-series momentum, Liu & Tsyvinski 2021): chi vao khi loi suat 30 ngay cung chieu lenh."""
+    def f(sym,c,btc):
+        r=bot.signal_v2(sym,c,btc)
+        if r:
+            m=c["d1"].get(look)
+            if m is None or m!=m or m*r["side"]<=0: return None
+        return r
+    return f
