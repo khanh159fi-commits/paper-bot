@@ -1,0 +1,41 @@
+name: paper-bot
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # luon co 1 lan chay xep hang -> job sau noi tiep ngay khi job truoc het gio
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "live hoac backtest"
+        default: "live"
+      days:
+        description: "so ngay backtest"
+        default: "1460"
+permissions:
+  contents: write
+concurrency:
+  group: paper-bot
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pandas numpy
+      - run: |
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+      - name: Quet gia lien tuc (moi giay)
+        if: ${{ github.event.inputs.mode != 'backtest' }}
+        run: python3 runner.py
+      - name: Backtest
+        if: ${{ github.event.inputs.mode == 'backtest' }}
+        env:
+          BT_REFRESH: "1"
+          BT_CACHE: backtest/data
+        run: |
+          python3 bot.py backtest --days ${{ github.event.inputs.days || '1460' }}
+          git add backtest; git diff --cached --quiet || (git commit -qm "backtest $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done)

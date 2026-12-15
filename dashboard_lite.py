@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 
 D = os.path.dirname(os.path.abspath(__file__))
 ST = os.environ.get("DASH_STATE_ROOT", os.path.join(D, "state"))
-REPO = "https://github.com/khanh159fi-commits/tai-chinh"
+REPO = "https://github.com/khanh159fi-commits/paper-bot"
 VN = timezone(timedelta(hours=7))
 
 def vn(t):
@@ -80,5 +80,5 @@ for k, v in mk.items():
 out.append("</table></div>")
 
 out.append(f"""<div class="m">Bằng chứng gốc trên GitHub (bản này chỉ để xem nhanh): bản ghi
-<a href="{REPO}/commit/{sha}">{sha[:10]}</a> · <a href="{REPO}/blob/main/paper-bot/state/trades.csv">trades.csv</a></div></body></html>""")
+<a href="{REPO}/commit/{sha}">{sha[:10]}</a> · <a href="{REPO}/blob/main/state/trades.csv">trades.csv</a></div></body></html>""")
 print("\n".join(out))

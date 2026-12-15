@@ -12,3 +12,9 @@
 - Moi lan bot chay la 1 commit tren GitHub: xem toan bo lich su tai trang commits cua repo. Khong force-push, khong rewrite history.
 - `decisions.csv`: moi lan dong nen ngay ghi quyet dinh cua tung coin (vao lenh / dung ngoai + ly do).
 - `SO-TAY.md`: bai hoc, nguyen nhan gia chay, nghien cuu; chi them, khong xoa.
+
+## Chạy ở đâu (từ 15/12/2026)
+- Repo public này chỉ chứa bot giao dịch tiền ẢO (paper trading), không có dữ liệu cá nhân.
+- `runner.py` chạy liên tục trên GitHub Actions, quét giá 5 coin mỗi giây, khớp lệnh chờ tại mốc và dừng lỗ ngay khi giá chạm.
+- Dashboard realtime: https://khanh159fi-commits.github.io/paper-bot/ (thư mục `docs/`).
+- Lịch sử `state/` chỉ ghi thêm, không xóa/sửa dòng cũ, không force-push. Lịch sử commit cũ chuyển nguyên từ repo gốc.
