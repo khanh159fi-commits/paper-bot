@@ -20,13 +20,17 @@
   "D: v2 chi khung ngay": {
    "strategy": "v2"
   },
-  "E: 8h chi long mua tang (cho BTC > EMA200)": {
+  "E: 8h chi long mua tang, rui ro 3% (cho BTC > EMA200)": {
    "strategy": "v4",
    "fast_h": 8,
    "long_only": true,
    "no_daily_layer": true,
-   "risk_h4": 0.015,
-   "cooldown_h": 8
+   "risk_h4": 0.03,
+   "cooldown_h": 8,
+   "max_open_risk": 0.09,
+   "dd_half": 0.15,
+   "dd_pause": 0.25,
+   "dd_kill": 0.4
   }
  }
 }

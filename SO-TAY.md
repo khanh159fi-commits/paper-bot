@@ -64,3 +64,7 @@ Kết luận: winrate lên 50% nhưng lợi nhuận và PF giảm ở cả train
 | 3D | 41 | 1,28 | +6,5% | 11% | +9,1 | −2,5 | +6,6% / +4,8% |
 Chỉ long (bỏ short): 4h +151%/DD 36% · **8h +161%/DD 19%/PF 1,89 (train +116%, test +21%)** · 12h +38% · 1D +82%/DD 10%/PF 2,51.
 Kết luận: lời đến từ long trong xu hướng tăng; short trong xu hướng giảm hòa hoặc lỗ ở mọi khung (cú hồi giảm mạnh quét SL). Khung 1h lỗ nặng (nhiễu + phí). Cảnh báo: mô phỏng đơn giản và chọn sau khi xem dữ liệu → phải chạy shadow trước khi áp dụng.
+
+### 15/12 — Tăng rủi ro (Khánh: tối ưu lợi nhuận)
+- v4 ×2 rủi ro (3%/2%, phanh 15/25/40%): +24,1%, DD 45,1% (v4 gốc +22,7%, DD 23,5%) → KHÔNG tăng v4, short ăn mòn.
+- 8h chỉ long: 1,5% +161%/DD 19% · 3% +409%/DD 35% · 6% +1001%/DD 60% · 15% DD 94%. Kelly ~15,6% (W 33%, b 3,84) → chọn 3% (~1/5 Kelly). Shadow E đổi lên 3%.
