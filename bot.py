@@ -40,7 +40,7 @@ CFG = {
     "pause_hours": 72,
     "funding_crowded": 0.0005,  # 0.05%/8h -> dam dong, khong vao cung chieu
     # --- chien luoc dang chay (v2, xem CHANGELOG.md)
-    "strategy": "v2", "entry_every_h": 24, "atr_stop_d": 2.5,
+    "strategy": "v3", "entry_every_h": 4, "risk_h4": 0.01, "atr_stop_d": 2.5,
     "tp1_r": 0, "be_r": 1.0, "trail_after_r": 2.0, "atr_trail": 3.5,
 }
 
@@ -407,7 +407,34 @@ def signal_v2(sym, c, btc):
                     reason=f"Short: đóng ngày {px:.6g} < đáy 20 ngày {d['ll20']:.6g}, dưới EMA50 ngày; BTC dưới EMA200 ngày (thị trường gấu); RSI ngày {d['rsi']:.0f}; funding {fr}; F&G {fng}")
     return None
 
-SIGNALS = {"v1": signal, "v2": signal_v2}
+def signal_h4(sym, c, btc, n="20", k=2.5):
+    """v3 lop 4h (15/12/2026, Khanh yeu cau bot giao dich nhieu hon): breakout 20 nen 4h theo che do BTC/EMA200 ngay.
+    Short: BTC < EMA200 ngay, dong 4h < day 20 nen 4h, < EMA50 4h, EMA20<EMA50 4h, gia ngay < EMA50 ngay. Long nguoc lai.
+    SL 2.5 ATR 4h, rui ro 1%/lenh, quan ly lenh nhu v2."""
+    if not btc: return None
+    k4, d, b = c["k4"], c["d1"], btc["d1"]
+    px, a = k4["c"], k4["atr"]
+    need = [a, k4.get("hh"+n), k4.get("ll"+n), k4.get("ema50"), k4.get("ema20"), d.get("ema50"), b.get("ema200")]
+    if any(x is None or not np.isfinite(x) for x in need) or a <= 0: return None
+    if c.get("risk_off"): return None
+    bull = b["c"] > b["ema200"]; r = CFG.get("risk_h4", 0.01)
+    if bull and px > k4["hh"+n] and px > k4["ema50"] and k4["ema20"] > k4["ema50"] and d["c"] > d["ema50"]:
+        return dict(sym=sym, side=1, kind="TREND", stop=px - k * a, atr=a, score=k4.get("hist", 0), risk=r,
+                    reason=f"Long 4h: đóng nến 4h {px:.6g} > đỉnh 20 nến 4h {k4['hh'+n]:.6g}, EMA20>EMA50 4h, trên EMA50 ngày; BTC trên EMA200 ngày; SL 2,5 ATR 4h")
+    if (not bull) and px < k4["ll"+n] and px < k4["ema50"] and k4["ema20"] < k4["ema50"] and d["c"] < d["ema50"]:
+        return dict(sym=sym, side=-1, kind="TREND", stop=px + k * a, atr=a, score=-k4.get("hist", 0), risk=r,
+                    reason=f"Short 4h: đóng nến 4h {px:.6g} < đáy 20 nến 4h {k4['ll'+n]:.6g}, EMA20<EMA50 4h, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR 4h")
+    return None
+
+def signal_v3(sym, c, btc):
+    """v3 = v2 (luc dong ngay 00 UTC) + lop 4h (cac moc 4h)."""
+    hr = int(((c["k4"]["ot"] + 4 * 3600_000) // 3600_000) % 24)
+    if hr == 0:
+        r = signal_v2(sym, c, btc)
+        if r: return r
+    return signal_h4(sym, c, btc)
+
+SIGNALS = {"v1": signal, "v2": signal_v2, "v3": signal_v3}
 
 # ---------------------------------------------------------------- context build
 def iso(ms):

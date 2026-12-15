@@ -5,3 +5,9 @@
 - 2026-12-08: sua loi live chi lay 1000 nen 1h (khong du EMA200 ngay) -> lay 320 ngay. Ghi them candles.json + chi bao khung ngay cho dashboard.
 - 2026-12-09: nghien cuu them (bat day qua ban, pullback EMA20, 12 coin, rui ro 2%): khong cai nao tot hon v2 o ca train va test -> giu v2. Chi tiet: SO-TAY.md
 - 2026-12-09: them state/decisions.csv (ghi quyet dinh moi lan dong nen ngay, ke ca dung ngoai). Quy tac luu tru append-only.
+
+## 2026-12-15 — v3: thêm lớp breakout 4h (chạy song song v2)
+- Lý do: Khánh yêu cầu bot phải giao dịch, không đứng ngoài nhiều tuần (v2 chỉ vào khi đóng NGÀY phá đỉnh/đáy 20 ngày: 0 lệnh trong 7 ngày đầu).
+- Luật mới: ngoài v2 lúc 7h sáng VN, mỗi nến 4h kiểm tra breakout 20 nến 4h theo chế độ BTC/EMA200 ngày (short khi BTC dưới EMA200, coin đóng 4h dưới đáy 20 nến 4h, EMA20<EMA50 4h, dưới EMA50 ngày; long ngược lại). SL 2,5 ATR 4h, rủi ro 1%/lệnh. Quản lý lệnh, đòn bẩy ≤5x, trần rủi ro 4,5%, ngắt DD 8/15/25% giữ nguyên.
+- Backtest 2/2023–12/2026 (5 coin): v2 +45,5% DD 18,3%, 101 lệnh (train +26,4%, test +15,0%). v3 +38,4% DD 23,4%, 227 lệnh (train +12,2%, test +23,4%); tỉ lệ thắng 33%, R TB +0,13.
+- Đánh đổi nói thẳng: số lệnh gấp đôi, lời giai đoạn gần tốt hơn, nhưng DD tệ nhất lên 23,4% (sát ngưỡng dừng 25%) và giai đoạn train kém hơn. Không đạt luật nhận cải tiến cũ; áp dụng vì yêu cầu của Khánh. Theo dõi: nếu DD thực tế >12% sẽ giảm rủi ro lớp 4h xuống 0,5%.

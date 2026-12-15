@@ -136,3 +136,31 @@ def v2_tsmom(look="roc30"):
             if m is None or m!=m or m*r["side"]<=0: return None
         return r
     return f
+
+def h4_trend(n="20", k=2.5, risk=0.01, need_d=True):
+    """15/12: breakout 4h theo che do BTC (EMA200 ngay). Short: 4h dong < day n nen 4h, < EMA50 4h, EMA20<EMA50 4h, (tuy chon) gia < EMA50 ngay."""
+    def f(sym,c,btc):
+        if not btc: return None
+        k4,d,b=c["k4"],c["d1"],btc["d1"]
+        px,a=k4["c"],k4["atr"]
+        if not(a and a>0) or c.get("risk_off"): return None
+        bull=b["c"]>b["ema200"]
+        if bull and px>k4["hh"+n] and px>k4["ema50"] and k4["ema20"]>k4["ema50"] and (not need_d or d["c"]>d["ema50"]):
+            return dict(sym=sym,side=1,kind="TREND",stop=px-k*a,atr=a,score=k4.get("hist",0),risk=risk,
+                        reason=f"Long 4h: đóng 4h {px:.6g} > đỉnh {n} nến 4h {k4['hh'+n]:.6g}, EMA20>EMA50 4h; BTC trên EMA200 ngày")
+        if (not bull) and px<k4["ll"+n] and px<k4["ema50"] and k4["ema20"]<k4["ema50"] and (not need_d or d["c"]<d["ema50"]):
+            return dict(sym=sym,side=-1,kind="TREND",stop=px+k*a,atr=a,score=-k4.get("hist",0),risk=risk,
+                        reason=f"Short 4h: đóng 4h {px:.6g} < đáy {n} nến 4h {k4['ll'+n]:.6g}, EMA20<EMA50 4h; BTC dưới EMA200 ngày")
+        return None
+    return f
+
+def v2_plus_h4(**kw):
+    """v2 luc dong ngay (00 UTC) + h4_trend cac moc 4h con lai."""
+    g=h4_trend(**kw)
+    def f(sym,c,btc):
+        hr=int(((c["k4"]["ot"]+4*3600_000)//3600_000)%24)
+        if hr==0:
+            r=bot.signal_v2(sym,c,btc)
+            if r: return r
+        return g(sym,c,btc)
+    return f
