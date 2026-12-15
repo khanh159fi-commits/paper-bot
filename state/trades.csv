@@ -1,2 +1,4 @@
 id,symbol,side,kind,action,time_open,time,entry,price,qty,lev,pnl,pnl_total_trade,R,reason,equity_after
 1,SOLUSDT,SHORT,TREND,OPEN,2026-12-15 00:00 UTC,2026-12-15 00:00 UTC,55.85206,55.85206,1.3482468,1,-0.0377,,,"Short: đóng ngày 55.88 < đáy 20 ngày 56.63, dưới EMA50 ngày; BTC dưới EMA200 ngày (thị trường gấu); RSI ngày 30; funding -4.77188204262e-05; F&G 6 | SL 66.9218 liq 111.425",999.96
+2,BTCUSDT,SHORT,TREND,OPEN,2026-12-15 03:21 UTC,2026-12-15 03:21 UTC,45329.02415,45329.02415,0.00426846,5,-0.0967,,,"Short: giá chạm 45740.2 = đáy 20 nến 4h, EMA20<EMA50 4h, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR 4h (khớp lúc giá 45351.7) | SL 47627.7 liq 54168.2",1000.45
+3,ETHUSDT,SHORT,TREND,OPEN,2026-12-15 03:21 UTC,2026-12-15 03:21 UTC,1382.118595,1382.118595,0.12163652,5,-0.0841,,,"Short: giá chạm 1384.6 = đáy 20 nến 4h, EMA20<EMA50 4h, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR 4h (khớp lúc giá 1382.81) | SL 1462.98 liq 1651.63",1000.27
