@@ -11,3 +11,10 @@
 - Luật mới: ngoài v2 lúc 7h sáng VN, mỗi nến 4h kiểm tra breakout 20 nến 4h theo chế độ BTC/EMA200 ngày (short khi BTC dưới EMA200, coin đóng 4h dưới đáy 20 nến 4h, EMA20<EMA50 4h, dưới EMA50 ngày; long ngược lại). SL 2,5 ATR 4h, rủi ro 1%/lệnh. Quản lý lệnh, đòn bẩy ≤5x, trần rủi ro 4,5%, ngắt DD 8/15/25% giữ nguyên.
 - Backtest 2/2023–12/2026 (5 coin): v2 +45,5% DD 18,3%, 101 lệnh (train +26,4%, test +15,0%). v3 +38,4% DD 23,4%, 227 lệnh (train +12,2%, test +23,4%); tỉ lệ thắng 33%, R TB +0,13.
 - Đánh đổi nói thẳng: số lệnh gấp đôi, lời giai đoạn gần tốt hơn, nhưng DD tệ nhất lên 23,4% (sát ngưỡng dừng 25%) và giai đoạn train kém hơn. Không đạt luật nhận cải tiến cũ; áp dụng vì yêu cầu của Khánh. Theo dõi: nếu DD thực tế >12% sẽ giảm rủi ro lớp 4h xuống 0,5%.
+
+## 2026-12-15 — v4: lệnh chờ tại mốc, quét giá từng giây
+- Khánh yêu cầu: không chờ giờ cố định, giá chạm mốc là vào; quét liên tục.
+- Mốc giống v3 (đáy/đỉnh 20 nến 4h và 20 ngày, theo chế độ BTC/EMA200 ngày) nhưng khớp ngay khi giá CHẠM mốc, không chờ đóng nến. SL kiểm tra mỗi giây. Sau khi đóng lệnh, chờ 4h mới vào lại cùng coin.
+- runner.py: vòng lặp ~5h45 trên GitHub Actions, mỗi giây lấy giá 5 coin; mỗi giờ chạy run_live() xử lý nến đã đóng (hòa vốn, trailing, funding, mốc mới). Không gọi Claude.
+- Backtest (khớp theo high/low nến 1h): v3 +38,4% DD 23,4% (train +12,2%, test +23,4%); v4 +22,7% DD 23,5% (train −0,5%, test +23,1%), 263 lệnh, thắng 32%. Thêm vùng đệm 0,25 ATR: +28,8% nhưng test chỉ +3,9% → không dùng.
+- Đánh đổi nói thẳng: vào ngay khi chạm dính nhiều cú phá giả hơn chờ đóng nến, lời 4 năm thấp hơn v3; giai đoạn gần tương đương.

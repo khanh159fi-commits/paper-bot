@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot paper trade</title><style>
+body{margin:0;font:14px/1.4 -apple-system,system-ui,sans-serif;background:#0b0e11;color:#eaecef;padding:12px}
+h1{font-size:14px;margin:0 0 6px;color:#848e9c;font-weight:500}.big{font-size:30px;font-weight:700}
+.g{color:#0ecb81}.r{color:#f6465d}.m{color:#848e9c;font-size:12px}.card{background:#1e2329;border-radius:8px;padding:10px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 3px;border-bottom:1px solid #2b3139;text-align:right}
+th{color:#848e9c;font-weight:500}td:first-child,th:first-child{text-align:left}a{color:#f0b90b}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#848e9c;margin-right:4px}.on{background:#0ecb81}
+.fl{transition:background .4s}.up{background:#0ecb8133}.dn{background:#f6465d33}
+</style></head><body>
+<h1><span id="dot" class="dot"></span><span id="live">Đang nối giá...</span> · Bot paper trade · vốn ảo 1.000 USD</h1>
+<div class="big" id="eq">...</div><div id="pnl"></div><div class="m" id="sub"></div>
+<div class="card"><b>Lệnh đang mở</b><div id="pos" class="m">Đang tải...</div></div>
+<div class="card"><b>Giá</b><table id="mk"></table></div>
+<div class="card"><b>20 lệnh gần nhất</b><table id="tr"></table></div>
+<div class="m">Bằng chứng gốc: <a href="https://github.com/khanh159fi-commits/paper-bot/commits/main/state">lịch sử bản ghi</a> ·
+<a href="https://github.com/khanh159fi-commits/paper-bot/blob/main/state/trades.csv">trades.csv</a>. Bot chạy trên GitHub, quét giá mỗi giây.</div>
+<script>
+const RAW="https://raw.githubusercontent.com/khanh159fi-commits/paper-bot/main/state/";
+let S=null,P={},T=[];const $=id=>document.getElementById(id);
+const f=(x,n=2)=>Number(x).toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});
+const px=x=>x>=100?f(x,2):Number(x).toPrecision(4);const cl=v=>v>=0?"g":"r";const sg=v=>(v>=0?"+":"")+f(v);
+const vn=t=>{if(!t)return"";const d=new Date(t.replace(" UTC","Z").replace(" ","T"));return d.toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
+function render(){if(!S)return;const pos=Object.entries(S.positions||{});let eq=S.cash,h="";
+ for(const [s,p] of pos){const c=P[s]||(S.market&&S.market[s]&&S.market[s].price)||p.entry,u=p.side*p.qty*(c-p.entry);eq+=p.margin+u;
+  const roe=u/p.margin*100,ri=Math.abs(p.entry-p.init_stop)*p.qty;
+  h+=`<table><tr><td><b>${s.replace("USDT","")}</b> <span class="${p.side>0?"g":"r"}">${p.side>0?"LONG":"SHORT"}</span> ${p.lev}x</td><td class="${cl(u)}"><b>${sg(u)} USD</b> (${sg(roe)}%)</td></tr>
+  <tr><td>Giá vào → hiện tại</td><td>${px(p.entry)} → ${px(c)}</td></tr><tr><td>Dừng lỗ</td><td>${px(p.stop)}</td></tr>
+  <tr><td>Lỗ tối đa ban đầu</td><td>${f(ri)} USD</td></tr><tr><td>Mở lúc</td><td>${vn(new Date(p.opened).toISOString().slice(0,16).replace("T"," ")+" UTC")}</td></tr></table>`}
+ $("pos").innerHTML=pos.length?h:"Không có lệnh mở.";$("pos").className=pos.length?"":"m";
+ const pnl=eq-1000,pk=Math.max(S.peak||1000,1000,eq);$("eq").textContent=f(eq)+" USD";
+ $("pnl").innerHTML=`<span class="${cl(pnl)}">${sg(pnl)} USD (${sg(pnl/10)}%) từ đầu</span>`;
+ $("sub").textContent=`Sụt vốn ${f((1-eq/pk)*100,1)}% · Tiền mặt ${f(S.cash)} USD · Bot cập nhật ${vn(S.updated)}`;
+ const mk=S.market||{};$("mk").innerHTML=Object.keys(mk).map(s=>`<tr><td>${s.replace("USDT","")}</td><td id="p_${s}" class="fl">${px(P[s]||mk[s].price)}</td></tr>`).join("")}
+function renderT(){$("tr").innerHTML="<tr><th>Giờ VN</th><th>Coin</th><th>Lệnh</th><th>Giá</th><th>Lãi/lỗ</th></tr>"+
+ (T.length?T.slice(-20).reverse().map(t=>{const v=t.action=="CLOSE"&&t.pnl_total_trade!==""?+t.pnl_total_trade:null;
+ return `<tr><td>${vn(t.time)}</td><td>${t.symbol.replace("USDT","")}</td><td>${{OPEN:"Mở",CLOSE:"Đóng",PARTIAL:"Chốt 1 phần"}[t.action]||t.action} ${t.side}</td><td>${px(+t.price)}</td><td class="${v==null?"":cl(v)}">${v==null?"":sg(v)}</td></tr>`}).join(""):'<tr><td colspan=5 class="m">Chưa có lệnh.</td></tr>')}
+function csv(t){const L=[];let row=[],cur="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch=='"')q=true;else if(ch==","){row.push(cur);cur=""}
+ else if(ch=="\n"){row.push(cur);L.push(row);row=[];cur=""}else if(ch!="\r")cur+=ch}if(cur||row.length){row.push(cur);L.push(row)}
+ const H=L.shift();return L.filter(r=>r.length==H.length).map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]])))}
+async function load(){try{const q="?t="+Date.now();S=await (await fetch(RAW+"state.json"+q)).json();render();
+ T=csv(await (await fetch(RAW+"trades.csv"+q)).text());renderT()}catch(e){$("sub").textContent="Lỗi tải dữ liệu bot: "+e}}
+function ws(hosts,i=0){if(!S){setTimeout(()=>ws(hosts,i),1000);return}const st=Object.keys(S.market||{}).map(s=>s.toLowerCase()+"@miniTicker").join("/");
+ const w=new WebSocket(hosts[i%hosts.length]+"/stream?streams="+st);let ok=false;
+ w.onmessage=e=>{ok=true;const d=JSON.parse(e.data).data,s=d.s,c=+d.c,o=P[s];P[s]=c;$("dot").className="dot on";$("live").textContent="Giá trực tiếp";
+  render();const el=$("p_"+s);if(el&&o){el.classList.add(c>=o?"up":"dn");setTimeout(()=>el.classList.remove("up","dn"),400)}};
+ w.onclose=()=>{$("dot").className="dot";$("live").textContent="Mất kết nối giá, đang nối lại";setTimeout(()=>ws(hosts,ok?i:i+1),3000)}}
+load();setInterval(load,30000);ws(["wss://data-stream.binance.vision","wss://stream.binance.com:9443"]);
+</script></body></html>

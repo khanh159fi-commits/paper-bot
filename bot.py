@@ -40,7 +40,7 @@ CFG = {
     "pause_hours": 72,
     "funding_crowded": 0.0005,  # 0.05%/8h -> dam dong, khong vao cung chieu
     # --- chien luoc dang chay (v2, xem CHANGELOG.md)
-    "strategy": "v3", "entry_every_h": 4, "risk_h4": 0.01, "atr_stop_d": 2.5,
+    "strategy": "v4", "entry_every_h": 4, "touch_buf": 0.0, "cooldown_h": 4, "risk_h4": 0.01, "atr_stop_d": 2.5,
     "tp1_r": 0, "be_r": 1.0, "trail_after_r": 2.0, "atr_trail": 3.5,
 }
 
@@ -216,6 +216,7 @@ class Engine:
                 q["margin"] for k, q in self.s["positions"].items()), 2)})
         if full:
             del self.s["positions"][sym]
+            self.s.setdefault("cool", {})[sym] = ts
 
     def open(self, sym, side, kind, px_raw, stop, atr_v, ts, reason, risk_pct, equity):
         px = px_raw * (1 + side * CFG["slip"])
@@ -265,6 +266,8 @@ class Engine:
         for sym in list(self.s["positions"].keys()):
             if sym not in bars: continue
             b = bars[sym]; p = self.s["positions"][sym]; side = p["side"]
+            if p["opened"] > ts_close - 3600_000:  # mo trong chinh nen nay: chi xet gia dong (khong biet thu tu high/low)
+                b = {"o": b["c"], "h": b["c"], "l": b["c"], "c": b["c"]}
             hit_stop = (b["l"] <= p["stop"]) if side == 1 else (b["h"] >= p["stop"])
             if hit_stop:
                 fill = min(b["o"], p["stop"]) if side == 1 else max(b["o"], p["stop"])
@@ -317,7 +320,11 @@ class Engine:
             self.s["peak"] = eq  # reset de tranh pause lien tuc; dd_half van ap dung theo dinh moi
             self.log_event(ts_close, f"Tam nghi 72h: drawdown {dd:.1%}")
 
-        # 4) vao lenh moi khi dong nen 4h
+        # 4) vao lenh moi
+        if CFG.get("strategy") == "v4":
+            if not CFG.get("live_ticks"):  # runner quet tung giay tu vao lenh; o day chi dung cho backtest
+                self.touch_entries(ts_close, bars, ctx_fn, prices_close)
+            return
         if (ts_close // 3600_000) % CFG.get("entry_every_h", 4) != 0: return
         if ts_close < self.s["pause_until"]: return
         if ctx_fn is None: return
@@ -335,6 +342,67 @@ class Engine:
             p = self.open(sig["sym"], sig["side"], sig["kind"], bars[sig["sym"]]["c"], sig["stop"],
                           sig["atr"], ts_close, sig["reason"], sig["risk"], eq)
             if p and sig.get("target"): p["target"] = sig["target"]
+
+
+    def touch_entries(self, ts, bars, ctx_fn, prices, bar_open=None):
+        """v4: lenh cho (stop-entry) dat san o moc pha vo; nen 1h (hoac nen dang chay) cham moc la khop ngay tai moc."""
+        if ctx_fn is None or not hasattr(ctx_fn, "latest") or self.s["killed"]: return
+        if ts < self.s["pause_until"]: return
+        t0 = bar_open if bar_open is not None else ts - 3600_000
+        btc = ctx_fn.latest("BTCUSDT", t0)
+        if btc is None: return
+        hits = []
+        for sym in CFG["symbols"]:
+            if sym in self.s["positions"] or sym not in bars: continue
+            if ts - self.s.get("cool", {}).get(sym, 0) < CFG.get("cooldown_h", 4) * 3600_000: continue
+            c = ctx_fn.latest(sym, t0)
+            if c is None or c.get("risk_off"): continue
+            b = bars[sym]
+            for o in touch_orders(sym, c, btc):
+                lv = o["level"] + o["side"] * CFG.get("touch_buf", 0) * o["atr"]
+                if o["side"] == -1 and b["l"] <= lv: fill = min(b["o"], lv)
+                elif o["side"] == 1 and b["h"] >= lv: fill = max(b["o"], lv)
+                else: continue
+                o["fill"] = fill; hits.append(o); break
+        hits.sort(key=lambda x: -x["score"])
+        for o in hits:
+            if len(self.s["positions"]) >= CFG["max_positions"]: break
+            eq = self.equity(prices)
+            stop = o["fill"] - o["side"] * o["k"] * o["atr"]
+            self.open(o["sym"], o["side"], "TREND", o["fill"], stop, o["atr"], ts, o["reason"], o["risk"], eq)
+
+
+def touch_orders(sym, c, btc):
+    """v4 (15/12/2026, Khanh: vao ngay khi co tin hieu, khong cho gio): danh sach lenh cho theo thu tu se khop truoc.
+    Lop 4h: moc = day/dinh 20 nen 4h (tinh ca nen 4h vua dong), loc EMA20/50 4h, EMA50 ngay; rui ro 1%, SL 2,5 ATR 4h.
+    Lop ngay: moc = day/dinh 20 ngay; loc EMA50 ngay; rui ro 1,5%, SL 2,5 ATR ngay. Che do theo BTC/EMA200 ngay."""
+    k4, d, b = c["k4"], c["d1"], btc["d1"]
+    need = [k4.get("atr"), k4.get("ll20"), k4.get("hh20"), k4.get("ema20"), k4.get("ema50"), d.get("atr"),
+            d.get("ll20"), d.get("hh20"), d.get("ema50"), b.get("ema200")]
+    if any(x is None or not np.isfinite(x) for x in need) or k4["atr"] <= 0 or d["atr"] <= 0: return []
+    bull = b["c"] > b["ema200"]; fr = c.get("funding"); cr = CFG["funding_crowded"]
+    out = []
+    if bull:
+        if fr is not None and fr > cr: return []
+        l4 = max(k4["hh20"], k4["c"]); ld = max(d["hh20"], d["c"])
+        if l4 > k4["ema50"] and k4["ema20"] > k4["ema50"] and l4 > d["ema50"]:
+            out.append(dict(sym=sym, side=1, level=l4, k=2.5, atr=k4["atr"], risk=CFG.get("risk_h4", 0.01), score=0,
+                            reason=f"Long: giá chạm {l4:.6g} = đỉnh 20 nến 4h, EMA20>EMA50 4h, trên EMA50 ngày; BTC trên EMA200 ngày; SL 2,5 ATR 4h"))
+        if ld > d["ema50"]:
+            out.append(dict(sym=sym, side=1, level=ld, k=CFG["atr_stop_d"], atr=d["atr"], risk=CFG["risk_trend"], score=1,
+                            reason=f"Long: giá chạm {ld:.6g} = đỉnh 20 ngày, trên EMA50 ngày; BTC trên EMA200 ngày; SL 2,5 ATR ngày"))
+        out.sort(key=lambda o: o["level"])
+    else:
+        if fr is not None and fr < -cr: return []
+        l4 = min(k4["ll20"], k4["c"]); ld = min(d["ll20"], d["c"])
+        if l4 < k4["ema50"] and k4["ema20"] < k4["ema50"] and l4 < d["ema50"]:
+            out.append(dict(sym=sym, side=-1, level=l4, k=2.5, atr=k4["atr"], risk=CFG.get("risk_h4", 0.01), score=0,
+                            reason=f"Short: giá chạm {l4:.6g} = đáy 20 nến 4h, EMA20<EMA50 4h, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR 4h"))
+        if ld < d["ema50"]:
+            out.append(dict(sym=sym, side=-1, level=ld, k=CFG["atr_stop_d"], atr=d["atr"], risk=CFG["risk_trend"], score=1,
+                            reason=f"Short: giá chạm {ld:.6g} = đáy 20 ngày, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR ngày"))
+        out.sort(key=lambda o: -o["level"])
+    return out
 
 
 def signal(sym, c, btc):
@@ -451,6 +519,23 @@ class Ctx:
         self.fng = fng or {}
         self.live_funding = live_funding or {}
         self.news = news or {}
+
+    def latest(self, sym, ts):
+        """Nen 4h va ngay da DONG gan nhat truoc thoi diem ts (dung cho lenh cho cham moc trong nen)."""
+        if sym not in self.k4: return None
+        kk = self.k4[sym].loc[:ts - 1]
+        if len(kk) < 60: return None
+        d = self.d1[sym]; dd = d[d.index <= ts]
+        if len(dd) < 60: return None
+        risk_off = False
+        ro = self.news.get("risk_off_until")
+        if ro:
+            try:
+                risk_off = ts < datetime.fromisoformat(ro.replace("Z", "+00:00")).timestamp() * 1000
+            except Exception:
+                pass
+        return {"k4": kk.iloc[-1].to_dict(), "d1": dd.iloc[-1].to_dict(), "funding": self.live_funding.get(sym),
+                "fng": None, "risk_off": risk_off}
 
     def __call__(self, sym, ts):
         if sym not in self.k4: return None
@@ -674,6 +759,7 @@ def run_live():
                     "1d": d1[["ot","o","h","l","c","v"]].tail(150).values.round(8).tolist()}
     with open(os.path.join(STATE_DIR, "candles.json"), "w") as f: json.dump(cand, f)
     print(f"{iso(now)} equity {st['equity']:.2f} | lenh moi {len(new_trades)} | vi the {list(st['positions'])} | nguon {_kline_host}")
+    return st, ctx, funding
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "live"
