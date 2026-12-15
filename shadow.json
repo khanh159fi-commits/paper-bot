@@ -19,6 +19,14 @@
   },
   "D: v2 chi khung ngay": {
    "strategy": "v2"
+  },
+  "E: 8h chi long mua tang (cho BTC > EMA200)": {
+   "strategy": "v4",
+   "fast_h": 8,
+   "long_only": true,
+   "no_daily_layer": true,
+   "risk_h4": 0.015,
+   "cooldown_h": 8
   }
  }
 }

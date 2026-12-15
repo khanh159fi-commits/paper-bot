@@ -25,12 +25,15 @@ def run(ctx):
     try:
         for name, over in cfg["candidates"].items():
             bot.CFG.clear(); bot.CFG.update(copy.deepcopy(base)); bot.CFG.update(over); bot.CFG["live_ticks"] = False
+            cx = ctx
+            if over.get("fast_h", 4) != base.get("fast_h", 4):  # khung nhanh khac (vd 8h): dung Ctx rieng
+                cx = bot.Ctx(ctx.data, live_funding=ctx.live_funding, news=ctx.news)
             tr = []; st = bot.new_state(); eng = bot.Engine(st, tr.append, lambda t, m: None)
             peak, mdd, daily = 1000.0, 0.0, {}
             for ct in cts:
                 bars = {s: idx[s].loc[ct] for s in idx if ct in idx[s].index}
                 prices = {s: b["c"] for s, b in bars.items()}
-                eng.on_hour(ct + 1, bars, ctx, lambda s, t: bot.CFG["funding_default"], prices)
+                eng.on_hour(ct + 1, bars, cx, lambda s, t: bot.CFG["funding_default"], prices)
                 eq = eng.equity(prices); peak = max(peak, eq); mdd = max(mdd, 1 - eq / peak); daily[ct // 86400000] = eq
             cl = [t for t in tr if t["action"] == "CLOSE"]
             out["results"][name] = {**metrics(cl, daily),"equity": round(eq, 2) if cts else 1000.0, "max_dd_pct": round(mdd * 100, 2),

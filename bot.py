@@ -383,14 +383,16 @@ def touch_orders(sym, c, btc):
             d.get("ll20"), d.get("hh20"), d.get("ema50"), b.get("ema200")]
     if any(x is None or not np.isfinite(x) for x in need) or k4["atr"] <= 0 or d["atr"] <= 0: return []
     bull = b["c"] > b["ema200"]; fr = c.get("funding"); cr = CFG["funding_crowded"]
+    if CFG.get("long_only") and not bull: return []  # 15/12: ban "chi long mua tang" dung ngoai khi BTC duoi EMA200
+    fh = CFG.get("fast_h", 4); daily = not CFG.get("no_daily_layer")
     out = []
     if bull:
         if fr is not None and fr > cr: return []
         l4 = max(k4["hh20"], k4["c"]); ld = max(d["hh20"], d["c"])
         if l4 > k4["ema50"] and k4["ema20"] > k4["ema50"] and l4 > d["ema50"]:
             out.append(dict(sym=sym, side=1, level=l4, k=2.5, atr=k4["atr"], risk=CFG.get("risk_h4", 0.01), score=0,
-                            reason=f"Long: giá chạm {l4:.6g} = đỉnh 20 nến 4h, EMA20>EMA50 4h, trên EMA50 ngày; BTC trên EMA200 ngày; SL 2,5 ATR 4h"))
-        if ld > d["ema50"]:
+                            reason=f"Long: giá chạm {l4:.6g} = đỉnh 20 nến {fh}h, EMA20>EMA50 {fh}h, trên EMA50 ngày; BTC trên EMA200 ngày; SL 2,5 ATR {fh}h"))
+        if daily and ld > d["ema50"]:
             out.append(dict(sym=sym, side=1, level=ld, k=CFG["atr_stop_d"], atr=d["atr"], risk=CFG["risk_trend"], score=1,
                             reason=f"Long: giá chạm {ld:.6g} = đỉnh 20 ngày, trên EMA50 ngày; BTC trên EMA200 ngày; SL 2,5 ATR ngày"))
         out.sort(key=lambda o: o["level"])
@@ -399,8 +401,8 @@ def touch_orders(sym, c, btc):
         l4 = min(k4["ll20"], k4["c"]); ld = min(d["ll20"], d["c"])
         if l4 < k4["ema50"] and k4["ema20"] < k4["ema50"] and l4 < d["ema50"]:
             out.append(dict(sym=sym, side=-1, level=l4, k=2.5, atr=k4["atr"], risk=CFG.get("risk_h4", 0.01), score=0,
-                            reason=f"Short: giá chạm {l4:.6g} = đáy 20 nến 4h, EMA20<EMA50 4h, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR 4h"))
-        if ld < d["ema50"]:
+                            reason=f"Short: giá chạm {l4:.6g} = đáy 20 nến {fh}h, EMA20<EMA50 {fh}h, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR {fh}h"))
+        if daily and ld < d["ema50"]:
             out.append(dict(sym=sym, side=-1, level=ld, k=CFG["atr_stop_d"], atr=d["atr"], risk=CFG["risk_trend"], score=1,
                             reason=f"Short: giá chạm {ld:.6g} = đáy 20 ngày, dưới EMA50 ngày; BTC dưới EMA200 ngày; SL 2,5 ATR ngày"))
         out.sort(key=lambda o: -o["level"])
@@ -516,7 +518,7 @@ class Ctx:
         self.k4, self.d1 = {}, {}
         self.data = data1h
         for sym, df in data1h.items():
-            k = add_ind(resample(df, 4)); k["hist_prev"] = k["hist"].shift()
+            k = add_ind(resample(df, CFG.get("fast_h", 4))); k["hist_prev"] = k["hist"].shift()
             self.k4[sym] = k.set_index("ct")
             d = add_ind(resample(df, 24)); self.d1[sym] = d.set_index("ct")
         self.fng = fng or {}
