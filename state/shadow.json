@@ -1,0 +1,88 @@
+{
+ "start": "2026-12-15 00:00 UTC",
+ "updated": "2026-12-15 04:00 UTC",
+ "results": {
+  "DANG CHAY (v4 cham moc)": {
+   "expectancy_usd": null,
+   "expectancy_R": null,
+   "profit_factor": null,
+   "winrate": null,
+   "sharpe": null,
+   "equity": 1004.11,
+   "max_dd_pct": 0.09,
+   "opened": 3,
+   "closed": 0,
+   "wins": 0,
+   "open_now": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "config": {
+    "strategy": "v4"
+   }
+  },
+  "A: v3 cho dong nen 4h": {
+   "expectancy_usd": null,
+   "expectancy_R": null,
+   "profit_factor": null,
+   "winrate": null,
+   "sharpe": null,
+   "equity": 999.39,
+   "max_dd_pct": 0.06,
+   "opened": 3,
+   "closed": 0,
+   "wins": 0,
+   "open_now": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT"
+   ],
+   "config": {
+    "strategy": "v3",
+    "entry_every_h": 4
+   }
+  },
+  "B: v4 vung dem 0,5 ATR": {
+   "expectancy_usd": null,
+   "expectancy_R": null,
+   "profit_factor": null,
+   "winrate": null,
+   "sharpe": null,
+   "equity": 999.97,
+   "max_dd_pct": 0.0,
+   "opened": 2,
+   "closed": 0,
+   "wins": 0,
+   "open_now": [
+    "BTCUSDT",
+    "SOLUSDT"
+   ],
+   "config": {
+    "strategy": "v4",
+    "touch_buf": 0.5
+   }
+  },
+  "C: v4 khong duoi gia (<=0,5 ATR)": {
+   "expectancy_usd": null,
+   "expectancy_R": null,
+   "profit_factor": null,
+   "winrate": null,
+   "sharpe": null,
+   "equity": 1004.11,
+   "max_dd_pct": 0.09,
+   "opened": 3,
+   "closed": 0,
+   "wins": 0,
+   "open_now": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "config": {
+    "strategy": "v4",
+    "max_chase_atr": 0.5
+   }
+  }
+ }
+}
