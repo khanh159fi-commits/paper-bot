@@ -14,16 +14,27 @@ bot.CFG["live_ticks"] = True
 def sh(*a):
     return subprocess.run(a, cwd=REPO_ROOT, capture_output=True, text=True)
 
+FAILS = 0
+
 def commit(msg):
     try: notify.run()  # bao len dien thoai moi lenh vao/chot moi (ntfy.sh)
     except Exception as e: print("notify loi", e, file=sys.stderr)
     sh("git", "add", os.path.relpath(bot.STATE_DIR, REPO_ROOT))
     if sh("git", "diff", "--cached", "--quiet").returncode == 0: return
     sh("git", "commit", "-q", "-m", msg)
+    global FAILS
     for i in range(4):
-        if sh("git", "pull", "--rebase", "-q").returncode == 0 and sh("git", "push", "-q").returncode == 0: return
+        if sh("git", "pull", "--rebase", "-q").returncode == 0 and sh("git", "push", "-q").returncode == 0:
+            FAILS = 0; return
+        sh("git", "rebase", "--abort")  # khong de ket trong trang thai rebase
         time.sleep(3 * (i + 1))
-    print("WARN push that bai", file=sys.stderr)
+    FAILS += 1
+    print("WARN push that bai", FAILS, file=sys.stderr)
+    if FAILS >= 3:  # 15/12: ket push 2 tieng -> dung job, de cron chay lai tu main moi nhat; bao Khanh
+        try: notify.send(notify.topic(), {"title": "BOT LỖI: không lưu được lên GitHub", "tags": ["warning"], "priority": 4,
+                                          "message": "Runner dừng để chạy lại từ bản mới nhất. Lệnh đang mở vẫn giữ nguyên."})
+        except Exception: pass
+        sys.exit(1)
 
 def prices():
     q = "?symbols=" + urllib.request.quote(json.dumps(bot.CFG["symbols"], separators=(",", ":")))
@@ -69,6 +80,7 @@ def save(st, new_trades, events, px, now):
         f.write(f"{bot.iso(now)},{eq:.2f},{st['cash']:.2f},{len(st['positions'])},{1 - eq / st['peak']:.4f}\n")
 
 def main():
+    sh("git", "pull", "--rebase", "-q")  # doc state moi nhat truoc khi bat dau
     t_end = time.time() + DUR
     st, ctx, funding = bot.run_live(); commit("paper-bot: xu ly nen da dong " + bot.iso(int(time.time() * 1000)))
     last_hour = int(time.time() // 3600); orders = build_orders(st, ctx, int(time.time() * 1000))

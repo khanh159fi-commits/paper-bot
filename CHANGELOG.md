@@ -25,3 +25,7 @@
 - Luật tự đưa lên chạy thật: sau ≥7 ngày, bản nào vốn cao hơn bản đang chạy, sụt vốn không tệ hơn 2 điểm và có ≥3 lệnh đóng → phiên tự học 19:53 đổi CFG, ghi CHANGELOG, báo Khánh 1 dòng.
 - Chỉ số đo lường trong shadow.json (Khánh yêu cầu): expectancy (USD và R), profit factor, winrate, max DD, Sharpe ngày năm hóa, số lệnh. Luật lên thật thêm: PF > bản đang chạy, expectancy_R > 0.
 - notify.py: mỗi lệnh VÀO/CHỐT mới trong trades.csv → đẩy thông báo ntfy.sh lên điện thoại (coin, chiều, giá, SL, lời/lỗ, số dư). Con trỏ ở state/notified.txt.
+
+## 2026-12-15 tối — Sửa lỗi runner không lưu được 2 tiếng
+- Lỗi: job xếp hàng giữ commit cũ lúc xếp hàng (13:23) nhưng chạy lúc 14:04 → push xung đột, kẹt rebase, 14:04–16:05 UTC không lưu state (không có lệnh nào trong khoảng này, đã soát log).
+- Sửa: checkout ref main; runner git pull trước khi đọc state; push lỗi thì rebase --abort; 3 lần lỗi liên tiếp → báo điện thoại + dừng job để cron chạy lại.

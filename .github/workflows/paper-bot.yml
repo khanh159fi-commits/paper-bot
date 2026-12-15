@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}  # lay main moi nhat luc chay (job xep hang giu sha cu -> xung dot push 15/12)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
