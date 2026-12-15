@@ -43,9 +43,34 @@ def build(r):
     return {"title": title, "message": msg, "tags": tags, "priority": prio,
             "click": "https://github.com/khanh159fi-commits/paper-bot/blob/main/state/trades.csv"}
 
+def send(t, body):
+    urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=json.dumps(dict(body, topic=t)).encode(),
+                           headers={"Content-Type": "application/json"}), timeout=10).read()
+
+def run_be(t):
+    """Bao khi lenh da doi SL ve hoa von (het rui ro). Ghi nho id da bao o state/notified_be.json."""
+    sp, bp = os.path.join(ST, "state.json"), os.path.join(ST, "notified_be.json")
+    if not os.path.exists(sp): return
+    done = json.load(open(bp)) if os.path.exists(bp) else []
+    for p in json.load(open(sp)).get("positions_view", []):
+        key = f"{p['symbol']}|{p['opened']}"
+        if key in done: continue
+        safe = (p["stop"] >= p["entry"]) if p["side"] == "LONG" else (p["stop"] <= p["entry"])
+        if not safe: continue
+        coin = p["symbol"].replace("USDT", "")
+        try:
+            send(t, {"title": f"HÒA VỐN {p['side']} {coin}: lệnh hết rủi ro", "tags": ["shield"], "priority": 3,
+                     "message": f"SL dời về {fmt(p['stop'])} (giá vào {fmt(p['entry'])}). Lời tạm {p.get('upnl', 0):+.2f} USD. Giờ chỉ còn lời hoặc hòa."})
+        except Exception as e:
+            print("ntfy loi:", e); return
+        done.append(key)
+    json.dump(done, open(bp, "w"))
+
 def run():
     t = topic()
     if not t: return 0
+    try: run_be(t)
+    except Exception as e: print("be loi", e)
     p = os.path.join(ST, "trades.csv")
     if not os.path.exists(p): return 0
     last = int(open(PTR).read().strip() or 0) if os.path.exists(PTR) else 0
