@@ -26,7 +26,7 @@ function render(){if(!S)return;const pos=Object.entries(S.positions||{});let eq=
  for(const [s,p] of pos){const c=P[s]||(S.market&&S.market[s]&&S.market[s].price)||p.entry,u=p.side*p.qty*(c-p.entry);eq+=p.margin+u;
   const roe=u/p.margin*100,ri=Math.abs(p.entry-p.init_stop)*p.qty;
   h+=`<table><tr><td><b>${s.replace("USDT","")}</b> <span class="${p.side>0?"g":"r"}">${p.side>0?"LONG":"SHORT"}</span> ${p.lev}x</td><td class="${cl(u)}"><b>${sg(u)} USD</b> (${sg(roe)}%)</td></tr>
-  <tr><td>Giá vào → hiện tại</td><td>${px(p.entry)} → ${px(c)}</td></tr><tr><td>Dừng lỗ</td><td>${px(p.stop)}</td></tr>
+  <tr><td>Giá vào → hiện tại</td><td>${px(p.entry)} → ${px(c)}</td></tr><tr><td>Khối lượng</td><td>${p.qty<1?p.qty.toFixed(5):f(p.qty)} ${s.replace("USDT","")} ≈ ${f(p.qty*c)} USD</td></tr><tr><td>Ký quỹ · thanh lý</td><td>${f(p.margin)} USD · ${px(p.liq)}</td></tr><tr><td>Dừng lỗ</td><td>${px(p.stop)}</td></tr>
   <tr><td>Lỗ tối đa ban đầu</td><td>${f(ri)} USD</td></tr><tr><td>Mở lúc</td><td>${vn(new Date(p.opened).toISOString().slice(0,16).replace("T"," ")+" UTC")}</td></tr></table>`}
  $("pos").innerHTML=pos.length?h:"Không có lệnh mở.";$("pos").className=pos.length?"":"m";
  const pnl=eq-1000,pk=Math.max(S.peak||1000,1000,eq);$("eq").textContent=f(eq)+" USD";

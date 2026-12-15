@@ -57,6 +57,8 @@ for p in pv:
     out.append(f"""<table><tr><td><b>{p['symbol'].replace('USDT','')}</b> <span class="{'r' if p['side']=='SHORT' else 'g'}">{p['side']}</span> {p['lev']}x</td>
 <td class="{c(u)}"><b>{'+' if u>=0 else ''}{f(u)} USD</b></td></tr>
 <tr><td>Giá vào</td><td>{px(p['entry'])}</td></tr><tr><td>Giá hiện tại</td><td>{px(cur) if cur else ''}</td></tr>
+<tr><td>Khối lượng</td><td>{p['qty']:.5g} {p['symbol'].replace('USDT','')} ≈ {f(p['qty']*(cur or p['entry']))} USD</td></tr>
+<tr><td>Ký quỹ · thanh lý</td><td>{f(p.get('margin',0))} USD · {px(p['liq']) if p.get('liq') else ''}</td></tr>
 <tr><td>Dừng lỗ</td><td>{px(p['stop'])}</td></tr><tr><td>Lỗ tối đa ban đầu</td><td>{f(risk)} USD</td></tr>
 <tr><td>Mở lúc (VN)</td><td>{vn(p['opened'])}</td></tr></table>
 <div class="m">{html.escape(p.get('reason',''))}</div>""")
