@@ -1,6 +1,6 @@
 {
  "start": "2026-12-15 00:00 UTC",
- "updated": "2026-12-15 08:00 UTC",
+ "updated": "2026-12-15 09:00 UTC",
  "results": {
   "DANG CHAY (v4 cham moc)": {
    "expectancy_usd": null,
@@ -8,8 +8,8 @@
    "profit_factor": null,
    "winrate": null,
    "sharpe": null,
-   "equity": 1011.15,
-   "max_dd_pct": 0.39,
+   "equity": 1007.68,
+   "max_dd_pct": 0.73,
    "opened": 3,
    "closed": 0,
    "wins": 0,
@@ -28,8 +28,8 @@
    "profit_factor": null,
    "winrate": null,
    "sharpe": null,
-   "equity": 1013.28,
-   "max_dd_pct": 0.4,
+   "equity": 1009.35,
+   "max_dd_pct": 0.78,
    "opened": 3,
    "closed": 0,
    "wins": 0,
@@ -49,8 +49,8 @@
    "profit_factor": null,
    "winrate": null,
    "sharpe": null,
-   "equity": 1010.2,
-   "max_dd_pct": 0.39,
+   "equity": 1005.59,
+   "max_dd_pct": 0.85,
    "opened": 3,
    "closed": 0,
    "wins": 0,
@@ -70,8 +70,8 @@
    "profit_factor": null,
    "winrate": null,
    "sharpe": null,
-   "equity": 1011.15,
-   "max_dd_pct": 0.39,
+   "equity": 1007.68,
+   "max_dd_pct": 0.73,
    "opened": 3,
    "closed": 0,
    "wins": 0,
@@ -91,8 +91,8 @@
    "profit_factor": null,
    "winrate": null,
    "sharpe": null,
-   "equity": 1000.15,
-   "max_dd_pct": 0.04,
+   "equity": 999.69,
+   "max_dd_pct": 0.09,
    "opened": 1,
    "closed": 0,
    "wins": 0,
@@ -101,6 +101,31 @@
    ],
    "config": {
     "strategy": "v2"
+   }
+  },
+  "E: 8h chi long mua tang, rui ro 3% (cho BTC > EMA200)": {
+   "expectancy_usd": null,
+   "expectancy_R": null,
+   "profit_factor": null,
+   "winrate": null,
+   "sharpe": null,
+   "equity": 1000.0,
+   "max_dd_pct": 0.0,
+   "opened": 0,
+   "closed": 0,
+   "wins": 0,
+   "open_now": [],
+   "config": {
+    "strategy": "v4",
+    "fast_h": 8,
+    "long_only": true,
+    "no_daily_layer": true,
+    "risk_h4": 0.03,
+    "cooldown_h": 8,
+    "max_open_risk": 0.09,
+    "dd_half": 0.15,
+    "dd_pause": 0.25,
+    "dd_kill": 0.4
    }
   }
  }
