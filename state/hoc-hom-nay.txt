@@ -1,0 +1,1 @@
+Học: lời đến từ long trong uptrend, short hòa/lỗ ở mọi khung; khung 8h tốt nhất (8h chỉ long 3%: +409%, DD 35%, PF 1,89 backtest). Đổi: thêm shadow E (8h chỉ long 3%, chờ BTC>EMA200) và D (v2); chưa đổi bot chính. Số trước→sau: không có cải tiến đạt cho bot chính hôm nay (v4×2 rủi ro: +23%→+24% nhưng DD 23,5%→45%; TP1 1R: +22,7%→+12,9%).

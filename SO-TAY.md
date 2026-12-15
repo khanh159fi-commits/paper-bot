@@ -68,3 +68,11 @@ Kết luận: lời đến từ long trong xu hướng tăng; short trong xu hư
 ### 15/12 — Tăng rủi ro (Khánh: tối ưu lợi nhuận)
 - v4 ×2 rủi ro (3%/2%, phanh 15/25/40%): +24,1%, DD 45,1% (v4 gốc +22,7%, DD 23,5%) → KHÔNG tăng v4, short ăn mòn.
 - 8h chỉ long: 1,5% +161%/DD 19% · 3% +409%/DD 35% · 6% +1001%/DD 60% · 15% DD 94%. Kelly ~15,6% (W 33%, b 3,84) → chọn 3% (~1/5 Kelly). Shadow E đổi lên 3%.
+
+## Nhật ký 15/12/2026 (19:53 VN)
+- Vận hành: runner chạy (commit state 12:51 UTC), shadow cập nhật 12:00 UTC, notify khớp (3/3), Pages deploy OK. Đã khởi động lại runner 4 lần trong ngày để nạp code mới (shadow, notify, khung 8h); không mất lệnh.
+- Double check giá: BTC 45.791 / ETH 1.402 (Binance spot qua bot, 12:51 UTC). Lao Động 15/12 ghi BTC trượt giá, sàn ít biến động hơn kỳ vọng (https://news.laodong.vn/tien-te-dau-tu/gia-bitcoin-hom-nay-1512-truot-gia-thi-truong-kem-kich-tinh-so-voi-ky-vong-1625860.ldo) → khớp hướng (1 nguồn độc lập có ngày, chưa đủ 2).
+- Vì sao giá: sáng VN BTC rơi về ~44.1k theo Nasdaq −1,2% phiên Mỹ (dữ kiện, bản tin sáng); chiều hồi về 45,8k (dữ kiện). Suy luận: chưa có lực bán mới, vẫn dưới EMA200 ngày (70.140) → chế độ gấu giữ nguyên.
+- Lệnh: 3 short mở (SOL/BTC/ETH), chưa lệnh nào đóng → chưa chấm điểm. Lời tạm −5,2 USD.
+- Học hôm nay (đã đo): (1) short ở mọi khung hòa/lỗ, lời nằm ở long trong uptrend; (2) khung 8h tốt nhất, 1h lỗ nặng; (3) v4 ×2 rủi ro không đạt; (4) TP1 1R winrate 50% nhưng lời giảm. Ghi chi tiết ở các mục 15/12 phía trên.
+- Đổi: thêm shadow D (v2), E (8h chỉ long, rủi ro 3%, chờ BTC > EMA200); thông báo ntfy có khối lượng % vốn, winrate lịch sử, hòa vốn, dời SL.
