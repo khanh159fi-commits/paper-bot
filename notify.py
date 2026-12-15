@@ -31,7 +31,8 @@ def build(r):
     sl = r["reason"].split("SL ")[-1].split(" ")[0] if "SL " in r["reason"] else "?"
     if act == "OPEN":
         title = f"VÀO {side} {coin} @ {fmt(r['price'])}"
-        msg = f"SL {fmt(sl)} | đòn bẩy {r['lev']}x | rủi ro ~1-1,5% vốn\n{odds(r['reason'])}Số dư: {fmt(r['equity_after'])} USD\n{r['reason'][:180]}"
+        usd = float(r["qty"]) * float(r["price"]); pct = usd / float(r["equity_after"]) * 100
+        msg = f"Khối lượng {fmt(usd)} USD = {pct:.0f}% vốn (vốn bạn X USD → vào {pct:.0f}% × X)\nSL {fmt(sl)} | đòn bẩy {r['lev']}x | rủi ro ~1-1,5% vốn\n{odds(r['reason'])}Số dư: {fmt(r['equity_after'])} USD\n{r['reason'][:180]}"
         tags, prio = ["green_circle" if side == "LONG" else "red_circle"], 4
     else:
         pnl = float(r["pnl_total_trade"] or r["pnl"] or 0)
@@ -52,9 +53,20 @@ def run_be(t):
     sp, bp = os.path.join(ST, "state.json"), os.path.join(ST, "notified_be.json")
     if not os.path.exists(sp): return
     done = json.load(open(bp)) if os.path.exists(bp) else []
+    tp = os.path.join(ST, "notified_trail.json"); trail = json.load(open(tp)) if os.path.exists(tp) else {}
     for p in json.load(open(sp)).get("positions_view", []):
         key = f"{p['symbol']}|{p['opened']}"
-        if key in done: continue
+        if key in done:
+            # trailing: bao khi SL doi them >= 0,5R so voi lan bao truoc
+            last = trail.get(key, p["stop"]); R = abs(p["entry"] - p["init_stop"])
+            if R and (p["stop"] - last) * (1 if p["side"] == "LONG" else -1) >= 0.5 * R:
+                try:
+                    send(t, {"title": f"DỜI SL {p['side']} {p['symbol'].replace('USDT','')} → {fmt(p['stop'])}", "tags": ["arrow_right"], "priority": 3,
+                             "message": f"Khóa lời: SL mới {fmt(p['stop'])} (vào {fmt(p['entry'])}). Lời tạm {p.get('upnl', 0):+.2f} USD."})
+                    trail[key] = p["stop"]
+                except Exception as e:
+                    print("ntfy loi:", e)
+            continue
         safe = (p["stop"] >= p["entry"]) if p["side"] == "LONG" else (p["stop"] <= p["entry"])
         if not safe: continue
         coin = p["symbol"].replace("USDT", "")
@@ -63,8 +75,8 @@ def run_be(t):
                      "message": f"SL dời về {fmt(p['stop'])} (giá vào {fmt(p['entry'])}). Lời tạm {p.get('upnl', 0):+.2f} USD. Giờ chỉ còn lời hoặc hòa."})
         except Exception as e:
             print("ntfy loi:", e); return
-        done.append(key)
-    json.dump(done, open(bp, "w"))
+        done.append(key); trail[key] = p["stop"]
+    json.dump(done, open(bp, "w")); json.dump(trail, open(tp, "w"))
 
 def run():
     t = topic()
