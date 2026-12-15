@@ -18,3 +18,10 @@
 - runner.py: vòng lặp ~5h45 trên GitHub Actions, mỗi giây lấy giá 5 coin; mỗi giờ chạy run_live() xử lý nến đã đóng (hòa vốn, trailing, funding, mốc mới). Không gọi Claude.
 - Backtest (khớp theo high/low nến 1h): v3 +38,4% DD 23,4% (train +12,2%, test +23,4%); v4 +22,7% DD 23,5% (train −0,5%, test +23,1%), 263 lệnh, thắng 32%. Thêm vùng đệm 0,25 ATR: +28,8% nhưng test chỉ +3,9% → không dùng.
 - Đánh đổi nói thẳng: vào ngay khi chạm dính nhiều cú phá giả hơn chờ đóng nến, lời 4 năm thấp hơn v3; giai đoạn gần tương đương.
+
+## 2026-12-15 — Chạy thử song song (shadow) + tự nâng cấp
+- shadow.py: mỗi giờ chạy lại các bản ứng viên trên đúng nến thật từ ngày bắt đầu, vốn ảo riêng 1.000 USD/bản, ghi state/shadow.json (dashboard hiện bảng).
+- Ứng viên đầu tiên (15/12): A = v3 chờ đóng nến 4h; B = v4 vùng đệm 0,5 ATR; C = v4 không đuổi giá quá 0,5 ATR so với mốc (thêm tham số max_chase_atr).
+- Luật tự đưa lên chạy thật: sau ≥7 ngày, bản nào vốn cao hơn bản đang chạy, sụt vốn không tệ hơn 2 điểm và có ≥3 lệnh đóng → phiên tự học 19:53 đổi CFG, ghi CHANGELOG, báo Khánh 1 dòng.
+- Chỉ số đo lường trong shadow.json (Khánh yêu cầu): expectancy (USD và R), profit factor, winrate, max DD, Sharpe ngày năm hóa, số lệnh. Luật lên thật thêm: PF > bản đang chạy, expectancy_R > 0.
+- notify.py: mỗi lệnh VÀO/CHỐT mới trong trades.csv → đẩy thông báo ntfy.sh lên điện thoại (coin, chiều, giá, SL, lời/lỗ, số dư). Con trỏ ở state/notified.txt.

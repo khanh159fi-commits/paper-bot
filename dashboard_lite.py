@@ -74,6 +74,14 @@ for t in rows:
                f"<td>{px(t['price'])}</td><td class=\"{c(plv) if plv is not None else ''}\">{(('+' if plv>=0 else '')+f(plv)) if plv is not None else ''}</td></tr>")
 out.append("</table></div>")
 
+try:
+    sh = json.load(open(os.path.join(ST, "shadow.json")))
+    out.append('<div class="card"><b>Bản chạy thử song song</b><table><tr><th>Bản</th><th>Vốn</th><th>Sụt</th><th>Lệnh</th></tr>')
+    for k, v in sh["results"].items():
+        out.append(f'<tr><td>{html.escape(k)}</td><td class="{c(v["equity"]-1000)}">{f(v["equity"])}</td><td>{v["max_dd_pct"]:.1f}%</td><td>{v["closed"]}/{v["opened"]}</td></tr>')
+    out.append(f'</table><div class="m">Từ {sh["start"]}. Sau 7 ngày bản thắng được đưa lên chạy thật.</div></div>')
+except Exception:
+    pass
 out.append('<div class="card"><b>Giá thị trường</b><table>')
 for k, v in mk.items():
     out.append(f"<tr><td>{k.replace('USDT','')}</td><td>{px(v['price'])}</td></tr>")

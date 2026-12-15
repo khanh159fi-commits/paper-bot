@@ -363,6 +363,8 @@ class Engine:
                 if o["side"] == -1 and b["l"] <= lv: fill = min(b["o"], lv)
                 elif o["side"] == 1 and b["h"] >= lv: fill = max(b["o"], lv)
                 else: continue
+                mc = CFG.get("max_chase_atr")
+                if mc is not None and abs(fill - lv) > mc * o["atr"]: continue  # gia da chay qua xa moc: khong duoi
                 o["fill"] = fill; hits.append(o); break
         hits.sort(key=lambda x: -x["score"])
         for o in hits:
@@ -512,6 +514,7 @@ class Ctx:
     """Tra cuu chi bao 4h/1d da DONG truoc thoi diem t (khong nhin tuong lai)."""
     def __init__(self, data1h, fng=None, live_funding=None, news=None):
         self.k4, self.d1 = {}, {}
+        self.data = data1h
         for sym, df in data1h.items():
             k = add_ind(resample(df, 4)); k["hist_prev"] = k["hist"].shift()
             self.k4[sym] = k.set_index("ct")

@@ -3,7 +3,7 @@ dung lo ngay khi gia cham. Moi gio goi bot.run_live() de xu ly nen da dong (trai
 Thuan code, khong goi Claude. Moi lenh moi -> ghi file + commit/push ngay. Lich su chi ghi them, khong xoa/sua."""
 import json, os, subprocess, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bot
+import bot, notify
 
 DUR = float(os.environ.get("RUN_SECONDS", 20700))  # ~5h45, de job sau noi tiep
 TICK = float(os.environ.get("TICK_SECONDS", 1))
@@ -15,6 +15,8 @@ def sh(*a):
     return subprocess.run(a, cwd=REPO_ROOT, capture_output=True, text=True)
 
 def commit(msg):
+    try: notify.run()  # bao len dien thoai moi lenh vao/chot moi (ntfy.sh)
+    except Exception as e: print("notify loi", e, file=sys.stderr)
     sh("git", "add", os.path.relpath(bot.STATE_DIR, REPO_ROOT))
     if sh("git", "diff", "--cached", "--quiet").returncode == 0: return
     sh("git", "commit", "-q", "-m", msg)
@@ -74,7 +76,12 @@ def main():
     while time.time() < t_end:
         t1 = time.time(); now = int(t1 * 1000)
         if int(t1 // 3600) != last_hour and t1 % 3600 > 40:  # nen 1h moi da dong -> xu ly day du
-            st, ctx, funding = bot.run_live(); commit("paper-bot: xu ly nen da dong " + bot.iso(now))
+            st, ctx, funding = bot.run_live()
+            try:
+                import shadow; shadow.run(ctx)
+            except Exception as e:
+                print("WARN shadow:", e, file=sys.stderr)
+            commit("paper-bot: xu ly nen da dong " + bot.iso(now))
             last_hour = int(t1 // 3600); orders = build_orders(st, ctx, now); last_save = time.time()
             continue
         px = prices()
@@ -98,6 +105,8 @@ def main():
                     x = px[s]
                     for od in o["orders"]:
                         lv = od["level"] + od["side"] * bot.CFG.get("touch_buf", 0) * od["atr"]
+                        mc = bot.CFG.get("max_chase_atr")
+                        if mc is not None and abs(x - lv) > mc * od["atr"]: continue
                         if (od["side"] == -1 and x <= lv) or (od["side"] == 1 and x >= lv):
                             stop = x - od["side"] * od["k"] * od["atr"]
                             eng.open(s, od["side"], "TREND", x, stop, od["atr"], now,
