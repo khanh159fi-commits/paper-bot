@@ -1,6 +1,6 @@
 {
  "cash": 852.1798972440765,
- "equity": 1000.8493342460985,
+ "equity": 1001.3940606829498,
  "peak": 1011.6850215511212,
  "positions": {
   "SOLUSDT": {
@@ -67,24 +67,24 @@
    "reason": "Short: gi\u00e1 ch\u1ea1m 1384.6 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 1382.81)"
   }
  },
- "last_ts": 1797350399999,
+ "last_ts": 1797353999999,
  "pause_until": 0,
  "killed": false,
  "next_id": 4,
  "started": 1796695200000,
  "last_funding_ts": null,
- "updated": "2026-12-15 16:58 UTC",
+ "updated": "2026-12-15 17:00 UTC",
  "data_source": "https://data-api.binance.vision/api/v3/klines",
  "market": {
   "BTCUSDT": {
-   "price": 45035.53,
+   "price": 44995.02,
    "rsi4h": 37.0,
    "ema20_4h": 46523.120295,
    "ema50_4h": 47727.829648,
    "macd_hist_4h": -270.363713,
    "atr4h": 1047.220408,
-   "funding": 3.8316819171e-05,
-   "oi": 30734.11090000007,
+   "funding": 5.27213797158e-05,
+   "oi": 30793.704900000073,
    "d_close": 45740.22,
    "d_ema50": 60726.66911259533,
    "d_ema200": 70139.98433822957,
@@ -94,14 +94,14 @@
    "d_atr": 3275.731092383052
   },
   "ETHUSDT": {
-   "price": 1387.16,
+   "price": 1384.99,
    "rsi4h": 36.3,
    "ema20_4h": 1431.992665,
    "ema50_4h": 1458.439606,
    "macd_hist_4h": -10.317049,
    "atr4h": 32.273473,
-   "funding": 7.657785804e-07,
-   "oi": 688993.539000001,
+   "funding": 9.419659876e-07,
+   "oi": 684802.606000001,
    "d_close": 1384.6,
    "d_ema50": 1782.972887315153,
    "d_ema200": 2088.4283354217073,
@@ -111,14 +111,14 @@
    "d_atr": 102.4712634989305
   },
   "SOLUSDT": {
-   "price": 55.55,
+   "price": 55.47,
    "rsi4h": 36.1,
    "ema20_4h": 56.88033,
    "ema50_4h": 58.685458,
    "macd_hist_4h": -0.14516,
    "atr4h": 1.230909,
-   "funding": 4.8777834796e-06,
-   "oi": 2805015.570000001,
+   "funding": 1.20209014585e-05,
+   "oi": 2810242.0000000014,
    "d_close": 55.88,
    "d_ema50": 74.26054823350671,
    "d_ema200": 87.21909812143137,
@@ -128,14 +128,14 @@
    "d_atr": 4.4167069631243665
   },
   "BNBUSDT": {
-   "price": 432.02,
+   "price": 431.62,
    "rsi4h": 38.8,
    "ema20_4h": 441.087145,
    "ema50_4h": 451.671915,
    "macd_hist_4h": -2.068841,
    "atr4h": 8.046472,
-   "funding": 4.32454398275e-05,
-   "oi": 57672.96,
+   "funding": 4.02051221628e-05,
+   "oi": 57559.46,
    "d_close": 435.18,
    "d_ema50": 563.0054105371677,
    "d_ema200": 643.9628602120389,
@@ -145,14 +145,14 @@
    "d_atr": 27.50407897937897
   },
   "XRPUSDT": {
-   "price": 0.7448,
+   "price": 0.7445,
    "rsi4h": 34.4,
    "ema20_4h": 0.766618,
    "ema50_4h": 0.784892,
    "macd_hist_4h": -0.003803,
    "atr4h": 0.014172,
-   "funding": 1.4685993336e-06,
-   "oi": 70535945.99999997,
+   "funding": 2.46814710557e-05,
+   "oi": 71134032.99999997,
    "d_close": 0.746,
    "d_ema50": 0.9728089081386138,
    "d_ema200": 1.194001297343936,
@@ -175,7 +175,7 @@
    "lev": 1,
    "qty": 1.3482468044325178,
    "margin": 75.3,
-   "upnl": 0.41,
+   "upnl": 0.52,
    "opened": "2026-12-15 00:00 UTC",
    "reason": "Short: \u0111\u00f3ng ng\u00e0y 55.88 < \u0111\u00e1y 20 ng\u00e0y 56.63, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y (th\u1ecb tr\u01b0\u1eddng g\u1ea5u); RSI ng\u00e0y 30; funding -4.77188204262e-05; F&G 6"
   },
@@ -190,7 +190,7 @@
    "lev": 5,
    "qty": 0.00426846334786595,
    "margin": 38.7,
-   "upnl": 1.25,
+   "upnl": 1.43,
    "opened": "2026-12-15 03:21 UTC",
    "reason": "Short: gi\u00e1 ch\u1ea1m 45740.2 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 45351.7)"
   },
@@ -205,7 +205,7 @@
    "lev": 5,
    "qty": 0.12163651717721259,
    "margin": 33.62,
-   "upnl": -0.61,
+   "upnl": -0.35,
    "opened": "2026-12-15 03:21 UTC",
    "reason": "Short: gi\u00e1 ch\u1ea1m 1384.6 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 1382.81)"
   }
