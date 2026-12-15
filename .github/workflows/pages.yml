@@ -1,23 +1,20 @@
 name: pages
+# Dong bo docs/ sang nhanh gh-pages (Pages da bat tu nhanh gh-pages 15/12). Du lieu dashboard doc thang tu main.
 on:
   push:
     branches: [main]
-    paths: ["docs/**", ".github/workflows/pages.yml"]
+    paths: ["docs/**"]
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency: {group: pages, cancel-in-progress: true}
+  contents: write
 jobs:
-  deploy:
+  sync:
     runs-on: ubuntu-latest
-    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-        with: {enablement: true}
-      - uses: actions/upload-pages-artifact@v3
-        with: {path: docs}
-      - id: d
-        uses: actions/deploy-pages@v4
+      - run: |
+          git config user.name paper-bot; git config user.email paper-bot@users.noreply.github.com
+          cp -r docs /tmp/site && touch /tmp/site/.nojekyll
+          git fetch -q origin gh-pages && git checkout -q gh-pages
+          cp -r /tmp/site/. . && git add -A
+          git diff --cached --quiet || (git commit -qm "Dong bo dashboard tu main $GITHUB_SHA" && git push -q origin gh-pages)
