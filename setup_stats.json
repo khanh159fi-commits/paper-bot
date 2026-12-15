@@ -1,0 +1,5 @@
+{"_nguon": "backtest v4 2/2023-12/2026 (backtest/v4-2026-12-15/trades.csv); cap nhat khi co du lieu that",
+ "4h|Long": {"n": 135, "win": 27, "avgR": 0.05},
+ "4h|Short": {"n": 34, "win": 44, "avgR": -0.06},
+ "ngay|Long": {"n": 70, "win": 36, "avgR": 0.38},
+ "ngay|Short": {"n": 24, "win": 33, "avgR": -0.46}}

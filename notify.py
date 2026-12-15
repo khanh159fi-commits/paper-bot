@@ -17,12 +17,21 @@ def fmt(x, d=2):
     if abs(x) >= 1000: return f"{x:,.0f}"
     return f"{x:,.{d if abs(x) >= 1 else 4}f}"
 
+def odds(reason):
+    """Ti le thang lich su cua setup tuong tu (backtest), khong phai xac suat chac chan."""
+    try:
+        st = json.load(open(os.path.join(ROOT, "setup_stats.json")))
+        k = ("4h" if "nến 4h" in reason or "nến 8h" in reason else "ngay") + "|" + ("Long" if reason.startswith("Long") else "Short")
+        v = st[k]; return f"Setup này trong lịch sử: thắng {v['win']}% ({v['n']} lệnh), TB {v['avgR']:+.2f}R/lệnh\n"
+    except Exception:
+        return ""
+
 def build(r):
     coin = r["symbol"].replace("USDT", ""); side = r["side"]; act = r["action"]
     sl = r["reason"].split("SL ")[-1].split(" ")[0] if "SL " in r["reason"] else "?"
     if act == "OPEN":
         title = f"VÀO {side} {coin} @ {fmt(r['price'])}"
-        msg = f"SL {fmt(sl)} | đòn bẩy {r['lev']}x | rủi ro ~1-1,5% vốn\nSố dư: {fmt(r['equity_after'])} USD\n{r['reason'][:180]}"
+        msg = f"SL {fmt(sl)} | đòn bẩy {r['lev']}x | rủi ro ~1-1,5% vốn\n{odds(r['reason'])}Số dư: {fmt(r['equity_after'])} USD\n{r['reason'][:180]}"
         tags, prio = ["green_circle" if side == "LONG" else "red_circle"], 4
     else:
         pnl = float(r["pnl_total_trade"] or r["pnl"] or 0)
