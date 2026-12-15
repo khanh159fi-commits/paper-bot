@@ -52,3 +52,15 @@
 | v4 | 32% | 0,99 / −11 USD | 1,40 / +144 USD | +22,7% | 23,5% |
 | v4 + TP1 1R | 50% | 0,95 / −42 USD | 1,30 / +106 USD | +12,9% | 15,7% |
 Kết luận: winrate lên 50% nhưng lợi nhuận và PF giảm ở cả train lẫn test → KHÔNG ĐẠT, không đưa vào shadow. Ghi nhận: v4 train PF 0,99 (hòa vốn trước 6/2025), lời chủ yếu ở test.
+
+### 15/12 — So khung thời gian + tách long/short (Khánh hỏi), research/timeframes.py (mô phỏng đơn giản, 5 coin, 12/2022–12/2026)
+| Khung | Lệnh | PF | Lời | DD | Long khi tăng (R) | Short khi giảm (R) | Train / Test |
+|---|---|---|---|---|---|---|---|
+| 1h | 1768 | 0,98 | −72% | 85% | +44,6 | −64,8 | −72,5% / +0,3% |
+| 4h | 487 | 1,31 | +124% | 48% | +76,1 | +7,3 | +1,8% / +119,9% |
+| 8h | 263 | 1,51 | +124% | 32% | +78,1 | −7,7 | +50,8% / +48,5% |
+| 12h | 195 | 1,38 | +53% | 30% | +38,2 | +0,3 | +17,8% / +29,8% |
+| 1D | 109 | 1,37 | +28% | 22% | +41,6 | −18,1 | +9,8% / +16,8% |
+| 3D | 41 | 1,28 | +6,5% | 11% | +9,1 | −2,5 | +6,6% / +4,8% |
+Chỉ long (bỏ short): 4h +151%/DD 36% · **8h +161%/DD 19%/PF 1,89 (train +116%, test +21%)** · 12h +38% · 1D +82%/DD 10%/PF 2,51.
+Kết luận: lời đến từ long trong xu hướng tăng; short trong xu hướng giảm hòa hoặc lỗ ở mọi khung (cú hồi giảm mạnh quét SL). Khung 1h lỗ nặng (nhiễu + phí). Cảnh báo: mô phỏng đơn giản và chọn sau khi xem dữ liệu → phải chạy shadow trước khi áp dụng.
