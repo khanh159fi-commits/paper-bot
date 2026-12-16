@@ -1,6 +1,6 @@
 {
  "cash": 852.2355969497922,
- "equity": 1021.5640061746487,
+ "equity": 1022.9108182544239,
  "peak": 1023.3972693558483,
  "positions": {
   "SOLUSDT": {
@@ -16,7 +16,7 @@
    "liq": 111.42485970000003,
    "risk_usd": 14.924697638584028,
    "R": 11.06970740781091,
-   "best": 53.28,
+   "best": 53.08,
    "tp1_done": false,
    "opened": 1797292800000,
    "realized": -0.02300779685764276,
@@ -67,24 +67,24 @@
    "reason": "Short: gi\u00e1 ch\u1ea1m 1384.6 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 1382.81)"
   }
  },
- "last_ts": 1797440399999,
+ "last_ts": 1797443999999,
  "pause_until": 0,
  "killed": false,
  "next_id": 4,
  "started": 1796695200000,
  "last_funding_ts": null,
- "updated": "2026-12-16 17:51 UTC",
+ "updated": "2026-12-16 18:00 UTC",
  "data_source": "https://data-api.binance.vision/api/v3/klines",
  "market": {
   "BTCUSDT": {
-   "price": 42891.31,
+   "price": 42699.18,
    "rsi4h": 29.8,
    "ema20_4h": 45479.621737,
    "ema50_4h": 46993.205494,
    "macd_hist_4h": -246.808847,
    "atr4h": 1133.423208,
-   "funding": 7.19721321985e-05,
-   "oi": 33084.54700000013,
+   "funding": 7.17483829387e-05,
+   "oi": 32609.172800000113,
    "d_close": 44306.35,
    "d_ema50": 60082.71919703971,
    "d_ema200": 69655.69526673987,
@@ -94,14 +94,14 @@
    "d_atr": 3221.0681574796067
   },
   "ETHUSDT": {
-   "price": 1317.17,
+   "price": 1315.5,
    "rsi4h": 30.0,
    "ema20_4h": 1406.499041,
    "ema50_4h": 1441.29759,
    "macd_hist_4h": -7.335111,
    "atr4h": 36.186753,
-   "funding": 2.56987054985e-05,
-   "oi": 731356.8700000013,
+   "funding": 1.12969715353e-05,
+   "oi": 727232.7400000012,
    "d_close": 1381.24,
    "d_ema50": 1767.217923724753,
    "d_ema200": 2070.875384137728,
@@ -111,14 +111,14 @@
    "d_atr": 100.27545897800402
   },
   "SOLUSDT": {
-   "price": 53.33,
+   "price": 53.09,
    "rsi4h": 33.1,
    "ema20_4h": 56.111118,
    "ema50_4h": 57.949245,
    "macd_hist_4h": -0.104,
    "atr4h": 1.318762,
-   "funding": 6.2341439512e-05,
-   "oi": 2855370.7500000005,
+   "funding": 9.04282453346e-05,
+   "oi": 2888659.340000001,
    "d_close": 54.89,
    "d_ema50": 73.50088443965697,
    "d_ema200": 86.4029545278749,
@@ -128,14 +128,14 @@
    "d_atr": 4.247656466595053
   },
   "BNBUSDT": {
-   "price": 418.95,
+   "price": 417.55,
    "rsi4h": 33.5,
    "ema20_4h": 435.713109,
    "ema50_4h": 446.993668,
    "macd_hist_4h": -1.323252,
    "atr4h": 8.575634,
-   "funding": 0.0001,
-   "oi": 56936.72,
+   "funding": 8.63145238052e-05,
+   "oi": 57071.47,
    "d_close": 430.75,
    "d_ema50": 557.8187017371338,
    "d_ema200": 638.6534859942544,
@@ -145,14 +145,14 @@
    "d_atr": 27.138073341938174
   },
   "XRPUSDT": {
-   "price": 0.7179,
+   "price": 0.7169,
    "rsi4h": 29.6,
    "ema20_4h": 0.754044,
    "ema50_4h": 0.77524,
    "macd_hist_4h": -0.002463,
    "atr4h": 0.015182,
-   "funding": 4.89584587003e-05,
-   "oi": 76930770.99999996,
+   "funding": 5.22639370057e-05,
+   "oi": 77013660.99999996,
    "d_close": 0.7415,
    "d_ema50": 0.9637377181316101,
    "d_ema200": 1.1858757685451098,
@@ -175,7 +175,7 @@
    "lev": 1,
    "qty": 1.3482468044325178,
    "margin": 75.3,
-   "upnl": 3.4,
+   "upnl": 3.72,
    "opened": "2026-12-15 00:00 UTC",
    "reason": "Short: \u0111\u00f3ng ng\u00e0y 55.88 < \u0111\u00e1y 20 ng\u00e0y 56.63, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y (th\u1ecb tr\u01b0\u1eddng g\u1ea5u); RSI ng\u00e0y 30; funding -4.77188204262e-05; F&G 6"
   },
@@ -190,7 +190,7 @@
    "lev": 5,
    "qty": 0.00426846334786595,
    "margin": 38.7,
-   "upnl": 10.41,
+   "upnl": 11.23,
    "opened": "2026-12-15 03:21 UTC",
    "reason": "Short: gi\u00e1 ch\u1ea1m 45740.2 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 45351.7)"
   },
@@ -205,7 +205,7 @@
    "lev": 5,
    "qty": 0.12163651717721259,
    "margin": 33.62,
-   "upnl": 7.9,
+   "upnl": 8.1,
    "opened": "2026-12-15 03:21 UTC",
    "reason": "Short: gi\u00e1 ch\u1ea1m 1384.6 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 1382.81)"
   }
