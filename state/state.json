@@ -1,6 +1,6 @@
 {
  "cash": 852.252497744583,
- "equity": 1007.5105773469837,
+ "equity": 1007.2835907052173,
  "peak": 1023.3972693558483,
  "positions": {
   "SOLUSDT": {
@@ -67,24 +67,24 @@
    "reason": "Short: gi\u00e1 ch\u1ea1m 1384.6 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 1382.81)"
   }
  },
- "last_ts": 1797465599999,
+ "last_ts": 1797469199999,
  "pause_until": 0,
  "killed": false,
  "next_id": 4,
  "started": 1796695200000,
  "last_funding_ts": null,
- "updated": "2026-12-17 00:51 UTC",
+ "updated": "2026-12-17 01:00 UTC",
  "data_source": "https://data-api.binance.vision/api/v3/klines",
  "market": {
   "BTCUSDT": {
-   "price": 44364.94,
+   "price": 44373.33,
    "rsi4h": 39.5,
    "ema20_4h": 45196.632034,
    "ema50_4h": 46756.580881,
    "macd_hist_4h": -146.021524,
    "atr4h": 1110.301899,
-   "funding": 7.24899387276e-05,
-   "oi": 32013.799400000116,
+   "funding": 4.85649392206e-05,
+   "oi": 31865.316000000083,
    "d_close": 44038.03,
    "d_ema50": 59453.510613510785,
    "d_ema200": 69327.80227862672,
@@ -94,14 +94,14 @@
    "d_atr": 3186.2054316843223
   },
   "ETHUSDT": {
-   "price": 1368.94,
+   "price": 1370.29,
    "rsi4h": 40.7,
    "ema20_4h": 1397.43468,
    "ema50_4h": 1434.770109,
    "macd_hist_4h": -5.164125,
    "atr4h": 35.524802,
-   "funding": 1.67631445981e-05,
-   "oi": 696640.8880000007,
+   "funding": 4.8251788481e-06,
+   "oi": 686368.8980000004,
    "d_close": 1360.46,
    "d_ema50": 1751.2661110947859,
    "d_ema200": 2056.321727186406,
@@ -111,14 +111,14 @@
    "d_atr": 100.98721189675284
   },
   "SOLUSDT": {
-   "price": 54.43,
+   "price": 54.45,
    "rsi4h": 37.3,
    "ema20_4h": 55.734362,
    "ema50_4h": 57.647781,
    "macd_hist_4h": -0.124408,
    "atr4h": 1.282963,
-   "funding": 6.8482332301e-06,
-   "oi": 2843916.010000001,
+   "funding": 2.04731080624e-05,
+   "oi": 2858269.400000001,
    "d_close": 54.21,
    "d_ema50": 72.74436542712968,
    "d_ema200": 85.88541860292153,
@@ -128,14 +128,14 @@
    "d_atr": 4.176395289664386
   },
   "BNBUSDT": {
-   "price": 431.29,
+   "price": 431.44,
    "rsi4h": 44.6,
    "ema20_4h": 434.437171,
    "ema50_4h": 445.581299,
    "macd_hist_4h": -0.516129,
    "atr4h": 8.550215,
    "funding": 0.0001,
-   "oi": 59020.56,
+   "oi": 59558.51,
    "d_close": 430.38,
    "d_ema50": 552.8210400727572,
    "d_ema200": 635.6407724651316,
@@ -145,14 +145,14 @@
    "d_atr": 26.711068099942032
   },
   "XRPUSDT": {
-   "price": 0.7339,
+   "price": 0.7345,
    "rsi4h": 38.0,
    "ema20_4h": 0.750189,
    "ema50_4h": 0.771974,
    "macd_hist_4h": -0.001488,
    "atr4h": 0.015056,
-   "funding": 2.04612117e-05,
-   "oi": 75557640.99999994,
+   "funding": 1.26490793602e-05,
+   "oi": 75230872.99999994,
    "d_close": 0.7336,
    "d_ema50": 0.9547125477908631,
    "d_ema200": 1.1790534803498032,
@@ -175,7 +175,7 @@
    "lev": 1,
    "qty": 1.3482468044325178,
    "margin": 75.3,
-   "upnl": 1.92,
+   "upnl": 1.89,
    "opened": "2026-12-15 00:00 UTC",
    "reason": "Short: \u0111\u00f3ng ng\u00e0y 55.88 < \u0111\u00e1y 20 ng\u00e0y 56.63, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y (th\u1ecb tr\u01b0\u1eddng g\u1ea5u); RSI ng\u00e0y 30; funding -4.77188204262e-05; F&G 6"
   },
@@ -190,7 +190,7 @@
    "lev": 5,
    "qty": 0.00426846334786595,
    "margin": 38.7,
-   "upnl": 4.12,
+   "upnl": 4.08,
    "opened": "2026-12-15 03:21 UTC",
    "reason": "Short: gi\u00e1 ch\u1ea1m 45740.2 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 45351.7)"
   },
@@ -205,7 +205,7 @@
    "lev": 5,
    "qty": 0.12163651717721259,
    "margin": 33.62,
-   "upnl": 1.6,
+   "upnl": 1.44,
    "opened": "2026-12-15 03:21 UTC",
    "reason": "Short: gi\u00e1 ch\u1ea1m 1384.6 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 1382.81)"
   }
