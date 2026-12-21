@@ -1,6 +1,6 @@
 {
  "start": "2026-12-15 00:00 UTC",
- "updated": "2026-12-21 15:00 UTC",
+ "updated": "2026-12-21 16:00 UTC",
  "results": {
   "DANG CHAY (v4 cham moc)": {
    "expectancy_usd": -6.61,
@@ -23,13 +23,15 @@
    "expectancy_R": -0.34,
    "profit_factor": 0.0,
    "winrate": 0.67,
-   "sharpe": -3.32,
-   "equity": 990.07,
-   "max_dd_pct": 3.67,
-   "opened": 3,
+   "sharpe": -3.39,
+   "equity": 989.87,
+   "max_dd_pct": 3.69,
+   "opened": 4,
    "closed": 3,
    "wins": 2,
-   "open_now": [],
+   "open_now": [
+    "XRPUSDT"
+   ],
    "config": {
     "strategy": "v3",
     "entry_every_h": 4
@@ -74,8 +76,8 @@
    "expectancy_R": null,
    "profit_factor": null,
    "winrate": null,
-   "sharpe": -3.09,
-   "equity": 994.92,
+   "sharpe": -3.05,
+   "equity": 994.97,
    "max_dd_pct": 1.78,
    "opened": 2,
    "closed": 0,
