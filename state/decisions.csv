@@ -59,3 +59,8 @@ time,symbol,close,regime,trigger,rsi_d,funding,action
 2026-12-21 00:00 UTC,SOLUSDT,59.5,gau (chi short),short < 54.21,42.4,1.51440915609e-05,dang giu vi the
 2026-12-21 00:00 UTC,BNBUSDT,451.3,gau (chi short),short < 425.13,37.4,6.12543615719e-05,dung ngoai: chua pha moc
 2026-12-21 00:00 UTC,XRPUSDT,0.7783,gau (chi short),short < 0.7336,39.4,5.27716055712e-05,dung ngoai: chua pha moc
+2026-12-22 00:00 UTC,BTCUSDT,45047.52,gau (chi short),short < 43078.7,33.8,-1.7683599615e-05,dang giu vi the
+2026-12-22 00:00 UTC,ETHUSDT,1487.46,gau (chi short),short < 1329.78,44.4,3.33880728013e-05,dung ngoai: chua pha moc
+2026-12-22 00:00 UTC,SOLUSDT,58.03,gau (chi short),short < 54.21,39.8,5.23325564727e-05,dang giu vi the
+2026-12-22 00:00 UTC,BNBUSDT,441.4,gau (chi short),short < 425.13,34.8,2.5896661254e-06,dung ngoai: chua pha moc
+2026-12-22 00:00 UTC,XRPUSDT,0.7544,gau (chi short),short < 0.7336,36.1,7.2892913258e-06,dang giu vi the
