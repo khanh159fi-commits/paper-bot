@@ -1,79 +1,69 @@
 {
  "start": "2026-12-15 00:00 UTC",
- "updated": "2026-12-22 21:00 UTC",
+ "updated": "2026-12-22 22:00 UTC",
  "results": {
   "DANG CHAY (v4 cham moc)": {
-   "expectancy_usd": -7.42,
-   "expectancy_R": -0.77,
+   "expectancy_usd": -8.23,
+   "expectancy_R": -0.85,
    "profit_factor": 0.0,
-   "winrate": 0.25,
-   "sharpe": -8.74,
-   "equity": 955.99,
-   "max_dd_pct": 7.19,
+   "winrate": 0.17,
+   "sharpe": -9.01,
+   "equity": 950.6,
+   "max_dd_pct": 7.71,
    "opened": 6,
-   "closed": 4,
+   "closed": 6,
    "wins": 1,
-   "open_now": [
-    "XRPUSDT",
-    "BNBUSDT"
-   ],
+   "open_now": [],
    "config": {
     "strategy": "v4"
    }
   },
   "A: v3 cho dong nen 4h": {
-   "expectancy_usd": -3.31,
-   "expectancy_R": -0.34,
+   "expectancy_usd": -4.97,
+   "expectancy_R": -0.51,
    "profit_factor": 0.0,
-   "winrate": 0.67,
-   "sharpe": -4.81,
-   "equity": 984.87,
-   "max_dd_pct": 4.17,
+   "winrate": 0.5,
+   "sharpe": -6.06,
+   "equity": 980.12,
+   "max_dd_pct": 4.64,
    "opened": 4,
-   "closed": 3,
+   "closed": 4,
    "wins": 2,
-   "open_now": [
-    "XRPUSDT"
-   ],
+   "open_now": [],
    "config": {
     "strategy": "v3",
     "entry_every_h": 4
    }
   },
   "B: v4 vung dem 0,5 ATR": {
-   "expectancy_usd": -6.63,
-   "expectancy_R": -0.68,
+   "expectancy_usd": -7.44,
+   "expectancy_R": -0.77,
    "profit_factor": 0.0,
-   "winrate": 0.33,
-   "sharpe": -6.11,
-   "equity": 972.78,
-   "max_dd_pct": 5.08,
+   "winrate": 0.25,
+   "sharpe": -6.59,
+   "equity": 970.24,
+   "max_dd_pct": 5.33,
    "opened": 4,
-   "closed": 3,
+   "closed": 4,
    "wins": 1,
-   "open_now": [
-    "XRPUSDT"
-   ],
+   "open_now": [],
    "config": {
     "strategy": "v4",
     "touch_buf": 0.5
    }
   },
   "C: v4 khong duoi gia (<=0,5 ATR)": {
-   "expectancy_usd": -7.42,
-   "expectancy_R": -0.77,
+   "expectancy_usd": -8.23,
+   "expectancy_R": -0.85,
    "profit_factor": 0.0,
-   "winrate": 0.25,
-   "sharpe": -8.74,
-   "equity": 955.99,
-   "max_dd_pct": 7.19,
+   "winrate": 0.17,
+   "sharpe": -9.01,
+   "equity": 950.6,
+   "max_dd_pct": 7.71,
    "opened": 6,
-   "closed": 4,
+   "closed": 6,
    "wins": 1,
-   "open_now": [
-    "XRPUSDT",
-    "BNBUSDT"
-   ],
+   "open_now": [],
    "config": {
     "strategy": "v4",
     "max_chase_atr": 0.5
@@ -84,8 +74,8 @@
    "expectancy_R": null,
    "profit_factor": null,
    "winrate": null,
-   "sharpe": -5.81,
-   "equity": 989.97,
+   "sharpe": -7.02,
+   "equity": 986.3,
    "max_dd_pct": 1.78,
    "opened": 2,
    "closed": 0,
