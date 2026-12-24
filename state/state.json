@@ -31,11 +31,11 @@
  "next_id": 6,
  "started": 1796695200000,
  "last_funding_ts": null,
- "updated": "2026-12-24 02:30 UTC",
+ "updated": "2026-12-24 02:40 UTC",
  "data_source": "https://fapi.binance.com/fapi/v1/klines",
  "market": {
   "BTCUSDT": {
-   "price": 47177.01,
+   "price": 47150.0,
    "rsi4h": 55.6,
    "ema20_4h": 46406.002631,
    "ema50_4h": 46304.019839,
@@ -52,7 +52,7 @@
    "d_atr": 2945.659723805206
   },
   "ETHUSDT": {
-   "price": 1532.37,
+   "price": 1530.65,
    "rsi4h": 54.3,
    "ema20_4h": 1507.655148,
    "ema50_4h": 1493.63087,
@@ -86,7 +86,7 @@
    "d_atr": 4.0322075268211535
   },
   "BNBUSDT": {
-   "price": 453.9,
+   "price": 453.4,
    "rsi4h": 56.1,
    "ema20_4h": 448.896811,
    "ema50_4h": 447.328244,
@@ -103,7 +103,7 @@
    "d_atr": 24.013451068833973
   },
   "XRPUSDT": {
-   "price": 0.7746,
+   "price": 0.7748,
    "rsi4h": 54.6,
    "ema20_4h": 0.764873,
    "ema50_4h": 0.768059,
