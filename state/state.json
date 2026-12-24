@@ -1,6 +1,6 @@
 {
  "cash": 894.3328931864335,
- "equity": 965.498914301216,
+ "equity": 965.2831948125068,
  "peak": 1023.3972693558483,
  "positions": {
   "SOLUSDT": {
@@ -31,11 +31,11 @@
  "next_id": 6,
  "started": 1796695200000,
  "last_funding_ts": null,
- "updated": "2026-12-24 01:36 UTC",
+ "updated": "2026-12-24 01:46 UTC",
  "data_source": "https://fapi.binance.com/fapi/v1/klines",
  "market": {
   "BTCUSDT": {
-   "price": 46999.5,
+   "price": 47119.41,
    "rsi4h": 55.6,
    "ema20_4h": 46406.002631,
    "ema50_4h": 46304.019839,
@@ -52,7 +52,7 @@
    "d_atr": 2945.659723805206
   },
   "ETHUSDT": {
-   "price": 1524.93,
+   "price": 1529.45,
    "rsi4h": 54.3,
    "ema20_4h": 1507.655148,
    "ema50_4h": 1493.63087,
@@ -69,7 +69,7 @@
    "d_atr": 100.91604391671063
   },
   "SOLUSDT": {
-   "price": 58.92,
+   "price": 59.08,
    "rsi4h": 53.7,
    "ema20_4h": 58.632211,
    "ema50_4h": 58.353421,
@@ -86,7 +86,7 @@
    "d_atr": 4.0322075268211535
   },
   "BNBUSDT": {
-   "price": 453.17,
+   "price": 453.3,
    "rsi4h": 56.1,
    "ema20_4h": 448.896811,
    "ema50_4h": 447.328244,
@@ -103,7 +103,7 @@
    "d_atr": 24.013451068833973
   },
   "XRPUSDT": {
-   "price": 0.773,
+   "price": 0.7743,
    "rsi4h": 54.6,
    "ema20_4h": 0.764873,
    "ema50_4h": 0.768059,
@@ -133,7 +133,7 @@
    "lev": 1,
    "qty": 1.3482468044325178,
    "margin": 75.3,
-   "upnl": -4.14,
+   "upnl": -4.35,
    "opened": "2026-12-15 00:00 UTC",
    "reason": "Short: \u0111\u00f3ng ng\u00e0y 55.88 < \u0111\u00e1y 20 ng\u00e0y 56.63, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y (th\u1ecb tr\u01b0\u1eddng g\u1ea5u); RSI ng\u00e0y 30; funding -4.77188204262e-05; F&G 6"
   }
