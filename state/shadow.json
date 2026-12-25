@@ -1,6 +1,6 @@
 {
  "start": "2026-12-15 00:00 UTC",
- "updated": "2026-12-25 08:00 UTC",
+ "updated": "2026-12-25 09:00 UTC",
  "results": {
   "DANG CHAY (v4 cham moc)": {
    "expectancy_usd": -8.23,
@@ -74,9 +74,9 @@
    "expectancy_R": null,
    "profit_factor": null,
    "winrate": null,
-   "sharpe": -7.7,
-   "equity": 981.52,
-   "max_dd_pct": 2.12,
+   "sharpe": -7.88,
+   "equity": 981.1,
+   "max_dd_pct": 2.16,
    "opened": 2,
    "closed": 0,
    "wins": 0,
