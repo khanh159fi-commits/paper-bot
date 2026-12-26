@@ -31,11 +31,11 @@
  "next_id": 6,
  "started": 1796695200000,
  "last_funding_ts": null,
- "updated": "2026-12-26 17:21 UTC",
+ "updated": "2026-12-26 17:31 UTC",
  "data_source": "https://data-api.binance.vision/api/v3/klines",
  "market": {
   "BTCUSDT": {
-   "price": 49412.76,
+   "price": 49422.33,
    "rsi4h": 58.6,
    "ema20_4h": 48697.376209,
    "ema50_4h": 47674.308377,
@@ -52,7 +52,7 @@
    "d_atr": 2838.1303360098022
   },
   "ETHUSDT": {
-   "price": 1578.44,
+   "price": 1579.15,
    "rsi4h": 55.8,
    "ema20_4h": 1559.067046,
    "ema50_4h": 1530.112232,
@@ -86,7 +86,7 @@
    "d_atr": 3.8360690538531332
   },
   "BNBUSDT": {
-   "price": 466.7,
+   "price": 466.5,
    "rsi4h": 57.6,
    "ema20_4h": 461.677845,
    "ema50_4h": 455.32897,
@@ -103,7 +103,7 @@
    "d_atr": 22.9440124223999
   },
   "XRPUSDT": {
-   "price": 0.8043,
+   "price": 0.8045,
    "rsi4h": 54.9,
    "ema20_4h": 0.799764,
    "ema50_4h": 0.787007,
