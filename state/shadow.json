@@ -1,6 +1,6 @@
 {
  "start": "2026-12-15 00:00 UTC",
- "updated": "2026-12-29 07:00 UTC",
+ "updated": "2026-12-29 08:00 UTC",
  "results": {
   "DANG CHAY (v4 cham moc)": {
    "expectancy_usd": -8.23,
@@ -8,12 +8,14 @@
    "profit_factor": 0.0,
    "winrate": 0.17,
    "sharpe": -6.42,
-   "equity": 950.6,
+   "equity": 950.61,
    "max_dd_pct": 7.71,
-   "opened": 6,
+   "opened": 7,
    "closed": 6,
    "wins": 1,
-   "open_now": [],
+   "open_now": [
+    "XRPUSDT"
+   ],
    "config": {
     "strategy": "v4"
    }
@@ -23,13 +25,15 @@
    "expectancy_R": -0.51,
    "profit_factor": 0.0,
    "winrate": 0.5,
-   "sharpe": -4.45,
-   "equity": 980.12,
-   "max_dd_pct": 4.64,
-   "opened": 4,
+   "sharpe": -4.5,
+   "equity": 979.89,
+   "max_dd_pct": 4.66,
+   "opened": 5,
    "closed": 4,
    "wins": 2,
-   "open_now": [],
+   "open_now": [
+    "XRPUSDT"
+   ],
    "config": {
     "strategy": "v3",
     "entry_every_h": 4
@@ -58,12 +62,14 @@
    "profit_factor": 0.0,
    "winrate": 0.17,
    "sharpe": -6.42,
-   "equity": 950.6,
+   "equity": 950.61,
    "max_dd_pct": 7.71,
-   "opened": 6,
+   "opened": 7,
    "closed": 6,
    "wins": 1,
-   "open_now": [],
+   "open_now": [
+    "XRPUSDT"
+   ],
    "config": {
     "strategy": "v4",
     "max_chase_atr": 0.5
@@ -74,8 +80,8 @@
    "expectancy_R": null,
    "profit_factor": null,
    "winrate": null,
-   "sharpe": -3.11,
-   "equity": 990.28,
+   "sharpe": -2.59,
+   "equity": 991.77,
    "max_dd_pct": 2.32,
    "opened": 2,
    "closed": 0,
