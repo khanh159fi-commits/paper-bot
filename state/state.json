@@ -1,6 +1,6 @@
 {
  "cash": 849.5178953618814,
- "equity": 970.8486724521814,
+ "equity": 970.3842774707646,
  "peak": 1023.3972693558483,
  "positions": {
   "SOLUSDT": {
@@ -52,11 +52,11 @@
  "next_id": 7,
  "started": 1796695200000,
  "last_funding_ts": null,
- "updated": "2026-12-31 20:11 UTC",
+ "updated": "2026-12-31 20:21 UTC",
  "data_source": "https://data-api.binance.vision/api/v3/klines",
  "market": {
   "BTCUSDT": {
-   "price": 49264.74,
+   "price": 49289.74,
    "rsi4h": 50.9,
    "ema20_4h": 49379.744923,
    "ema50_4h": 48768.242368,
@@ -73,7 +73,7 @@
    "d_atr": 2509.9259982509534
   },
   "ETHUSDT": {
-   "price": 1588.34,
+   "price": 1587.87,
    "rsi4h": 52.4,
    "ema20_4h": 1587.821606,
    "ema50_4h": 1565.99673,
@@ -90,7 +90,7 @@
    "d_atr": 85.11920756917809
   },
   "SOLUSDT": {
-   "price": 59.4,
+   "price": 59.46,
    "rsi4h": 46.9,
    "ema20_4h": 60.038739,
    "ema50_4h": 59.795073,
@@ -107,7 +107,7 @@
    "d_atr": 3.3030986107552898
   },
   "BNBUSDT": {
-   "price": 460.8,
+   "price": 460.9,
    "rsi4h": 48.6,
    "ema20_4h": 464.045575,
    "ema50_4h": 461.065381,
@@ -124,7 +124,7 @@
    "d_atr": 19.449365971988154
   },
   "XRPUSDT": {
-   "price": 0.7399,
+   "price": 0.7412,
    "rsi4h": 36.9,
    "ema20_4h": 0.759744,
    "ema50_4h": 0.770672,
@@ -154,7 +154,7 @@
    "lev": 1,
    "qty": 1.3482468044325178,
    "margin": 75.3,
-   "upnl": -4.78,
+   "upnl": -4.86,
    "opened": "2026-12-15 00:00 UTC",
    "reason": "Short: \u0111\u00f3ng ng\u00e0y 55.88 < \u0111\u00e1y 20 ng\u00e0y 56.63, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y (th\u1ecb tr\u01b0\u1eddng g\u1ea5u); RSI ng\u00e0y 30; funding -4.77188204262e-05; F&G 6"
   },
@@ -169,7 +169,7 @@
    "lev": 5,
    "qty": 295.00013319294123,
    "margin": 44.85,
-   "upnl": 5.96,
+   "upnl": 5.58,
    "opened": "2026-12-29 07:42 UTC",
    "reason": "Short: gi\u00e1 ch\u1ea1m 0.7605 = \u0111\u00e1y 20 n\u1ebfn 4h, EMA20<EMA50 4h, d\u01b0\u1edbi EMA50 ng\u00e0y; BTC d\u01b0\u1edbi EMA200 ng\u00e0y; SL 2,5 ATR 4h (kh\u1edbp l\u00fac gi\u00e1 0.7605)"
   }
